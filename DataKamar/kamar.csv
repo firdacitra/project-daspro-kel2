@@ -1,0 +1,5 @@
+id_kamar,nomor_kamar,tipe_kamar,harga_sewa,status_ketersediaan
+1,1,Standar,700000,Tersedia
+2,2,Standar,700000,Tersedia
+3,3,Standar,700000,Tersedia
+4,4,Standar,700000,Tersedia
