@@ -37,7 +37,7 @@ def hapus_kamar():
 
         # konfirmasi sebelum dihapus
         print(f"\nKamar yang akan dihapus: {kamar['nomor_kamar']} "
-              f"({kamar['tipe_kamar']}, {format_rupiah(int(kamar['harga_sewa']))})")
+            f"({kamar['tipe_kamar']}, {format_rupiah(int(kamar['harga_sewa']))})")
         while True:
             setuju = input("Yakin hapus kamar ini? Data tidak bisa dikembalikan (y/n): ").strip().lower()
             if setuju in ("y", "n"):
