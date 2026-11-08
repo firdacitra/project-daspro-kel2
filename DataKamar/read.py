@@ -1,7 +1,7 @@
 from kamar_data import baca_kamar
 
 def format_rupiah(angka):
-    return f"Rp {angka:,.0f}".replace(",", ".")
+    return f"Rp {int(angka):,}".replace(",", ".")
 
 def tampilkan_tabel(daftar_kamar):
     if len(daftar_kamar) == 0:
