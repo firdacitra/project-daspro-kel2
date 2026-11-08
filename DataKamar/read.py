@@ -19,6 +19,7 @@ def tampilkan_tabel(daftar_kamar):
             kamar["status_ketersediaan"]
         ])
 
+    #lebar tiap kolom ditentukan oleh panjang teks terpanjang di setiap kolom
     lebar = [len(teks) for teks in judul]
     for isi_baris in baris:
         for i in range(len(judul)):
@@ -40,6 +41,18 @@ def tampilkan_ringkasan(daftar_kamar):
     terisi = total - tersedia
     print(f"\nTotal kamar: {total} | Tersedia: {tersedia} | Terisi: {terisi}")
 
+def cari_kamar():
+    print("\n==================== CARI KAMAR ====================")
+    while True:
+        kata = input("Masukkan nomor kamar yang dicari (atau ketik '0' untuk kembali): ").strip().lower()
+        if kata == "0":
+            lihat_kamar()
+        elif kata == "":
+            print("[GAGAL] Nomor kamar tidak boleh kosong.")
+            continue
+        hasil = [k for k in baca_kamar() if kata in k["nomor_kamar"].lower()]
+        tampilkan_tabel(hasil)
+
 def lihat_kamar():
     print("\n==================== DAFTAR KAMAR ====================")
     print("1. Semua kamar")
@@ -55,19 +68,23 @@ def lihat_kamar():
         tampilkan_tabel(daftar_kamar)
         if len(daftar_kamar) > 0:
             tampilkan_ringkasan(daftar_kamar)
+            print("\nApakah ingin kembali ke menu? (y/n)")
+            if input().strip().lower() == "y":
+                lihat_kamar()
     elif pilihan == "2":
         hasil = [k for k in daftar_kamar if k["status_ketersediaan"].lower() == "tersedia"]
         tampilkan_tabel(hasil)
+        print("\nApakah ingin kembali ke menu? (y/n)")
+        if input().strip().lower() == "y":
+            lihat_kamar()
     elif pilihan == "3":
         hasil = [k for k in daftar_kamar if k["status_ketersediaan"].lower() == "Terisi"]
         tampilkan_tabel(hasil)
+        print("\nApakah ingin kembali ke menu? (y/n)")
+        if input().strip().lower() == "y":
+            lihat_kamar()
     elif pilihan == "4":
-        kata = input("Masukkan nomor kamar yang dicari: ").strip().lower()
-        if kata == "":
-            print("[GAGAL] Nomor kamar tidak boleh kosong.")
-        else:
-            hasil = [k for k in daftar_kamar if kata in k["nomor_kamar"].lower()]
-            tampilkan_tabel(hasil)
+        cari_kamar()
     elif pilihan == "0":
         return
     else:
