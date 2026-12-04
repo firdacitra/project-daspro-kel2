@@ -1,3 +1,4 @@
 id_pembayaran,id_kamar,nama_penghuni,jumlah_bayar,bulan,status
 1,1,Contoh Penghuni A,700000,Oktober,Lunas
 2,6,Contoh Penghuni B,1000000,Oktober,Lunas
+3,1,Contoh Penghuni A,800000,9,Lunas
