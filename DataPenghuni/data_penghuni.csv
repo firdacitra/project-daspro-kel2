@@ -1,2 +1,2 @@
-id_penghuni,nama,no_hp,ktp,no_kamar
-P-001,Budi Santoso,08123456789,3201234567890001,103
+id_penghuni,nama,no_hp,ktp,jenis_kelamin,alamat_asal,no_kamar,tanggal_masuk,tanggal_keluar,status
+PG001,Firda Citra A,081226008441,3302126509080001,Perempuan,Purwokerto,1,2008-09-25,,Aktif

@@ -4,7 +4,7 @@ from update import ubah_kamar
 from delete import hapus_kamar
 
 
-def menu():
+def menu_kamar():
     while True:
         print("\n==================== MENU DATA KAMAR ====================")
         print("1. Lihat kamar")
@@ -30,4 +30,4 @@ def menu():
 
 
 if __name__ == "__main__":
-    menu()
+    menu_kamar()
