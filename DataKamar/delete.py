@@ -19,11 +19,12 @@ def hapus_kamar():
 
     while True:
         tampilkan_tabel(daftar_kamar)
-
-        # pilih kamar yang mau dihapus
-        nomor_dicari = input("\nNomor kamar yang dihapus (ketik 'batal' untuk keluar): ").strip()
-        if nomor_dicari.lower() == "batal":
-            print("Hapus kamar dibatalkan.")
+        # Pilih kamar yang mau dihapus
+        nomor_dicari = input(
+            "\nNomor kamar yang dihapus (tekan Enter untuk kembali): "
+        ).strip()
+        if nomor_dicari == "":
+            print("Kembali ke menu kamar.")
             return
         kamar = cari_berdasarkan_nomor(daftar_kamar, nomor_dicari)
         if kamar is None:

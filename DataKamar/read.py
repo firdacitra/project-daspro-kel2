@@ -44,15 +44,17 @@ def tampilkan_ringkasan(daftar_kamar):
 def cari_kamar():
     print("\n==================== CARI KAMAR ====================")
     while True:
-        kata = input("Masukkan nomor kamar yang dicari (atau ketik 'batal' untuk kembali): ").strip().lower()
-        if kata == "batal":
-            return
+        kata = input(
+            "Masukkan nomor kamar yang dicari (tekan Enter untuk kembali): "
+        ).strip().lower()
+        # Enter untuk kembali
         if kata == "":
-            print("[GAGAL] Nomor kamar tidak boleh kosong.")
-            continue
-        hasil = [k for k in baca_kamar() if kata in k["nomor_kamar"].lower()]
+            return
+        hasil = [
+            k for k in baca_kamar()
+            if kata in k["nomor_kamar"].lower()
+        ]
         tampilkan_tabel(hasil)
-
 def lihat_kamar():
     while True:
         print("\n==================== DAFTAR KAMAR ====================")

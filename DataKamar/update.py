@@ -26,19 +26,18 @@ def ubah_kamar():
 
     while True:
         tampilkan_tabel(daftar_kamar)
-
-        # pilih kamar yang mau diubah
-        nomor_dicari = input("\nNomor kamar yang diubah (ketik 'batal' untuk keluar): ").strip()
-        if nomor_dicari.lower() == "batal":
-            print("Ubah kamar dibatalkan.")
+        # Pilih kamar yang mau diubah
+        nomor_dicari = input(
+            "\nNomor kamar yang diubah (tekan Enter untuk kembali): "
+        ).strip()
+        if nomor_dicari == "":
+            print("Kembali ke menu kamar.")
             return
         kamar = cari_berdasarkan_nomor(daftar_kamar, nomor_dicari)
         if kamar is None:
             print(f"[GAGAL] Kamar {nomor_dicari} tidak ditemukan.")
             continue
-
-        print(f"\nKamar {kamar['nomor_kamar']} dipilih. Kosongkan isian jika tidak ingin mengubahnya.")
-
+        
         # nomor kamar baru
         while True:
             nomor_baru = input(f"Nomor kamar [{kamar['nomor_kamar']}]: ").strip()
