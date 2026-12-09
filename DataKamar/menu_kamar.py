@@ -11,7 +11,7 @@ def menu_kamar():
         print("2. Tambah kamar")
         print("3. Ubah kamar")
         print("4. Hapus kamar")
-        print("0. Keluar")
+        print("0. Kembali ke dashboard")
         pilihan = input("Pilih menu: ").strip()
 
         if pilihan == "1":
@@ -23,7 +23,7 @@ def menu_kamar():
         elif pilihan == "4":
             hapus_kamar()
         elif pilihan == "0":
-            print("Keluar dari menu data kamar.")
+            print("Kembali ke dashboard...")
             return
         else:
             print("[GAGAL] Pilihan tidak valid.")

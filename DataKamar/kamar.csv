@@ -7,4 +7,6 @@ id_kamar,nomor_kamar,tipe_kamar,harga_sewa,status_ketersediaan
 6,6,Premium,850000,Tersedia
 7,7,Premium,850000,Tersedia
 8,8,Premium,850000,Tersedia
-9,9,VIP,1000000,Tersedia
+9,9,VIP,1000000,Terisi
+10,10,VIP,1000000,Tersedia
+11,11,VIP,1000000,Tersedia
