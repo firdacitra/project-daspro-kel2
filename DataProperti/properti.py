@@ -14,7 +14,7 @@ def menu_properti():
         print("2. Lihat Semua Properti")
         print("3. Ubah Properti")
         print("4. Hapus Properti")
-        print("0. Kembali")
+        print("0. Kembali ke dashboard")
         print("=====================================")
 
         pilihan = input("Pilih menu: ").strip()
@@ -32,7 +32,7 @@ def menu_properti():
             hapus_properti()
 
         elif pilihan == "0":
-            print("Kembali ke menu sebelumnya...")
+            print("Kembali ke dashboard...")
             break
 
         else:

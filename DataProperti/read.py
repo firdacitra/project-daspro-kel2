@@ -19,16 +19,50 @@ def tampilkan_properti():
         print("Belum ada data properti.")
         return
 
-    for properti in data:
-        print("-------------------------------------")
-        print(f"ID Properti       : {properti['id_properti']}")
-        print(f"Nama Kos          : {properti['nama_kos']}")
-        print(f"Alamat            : {properti['alamat']}")
-        print(f"Telepon Pemilik   : {properti['telepon_pemilik']}")
-        print(f"Jumlah Lantai     : {properti['jumlah_lantai']}")
-        print(f"Deskripsi         : {properti['deskripsi']}")
+    judul = [
+        "ID Properti",
+        "Nama Kos",
+        "Alamat",
+        "Telepon Pemilik",
+        "Jumlah Lantai",
+        "Deskripsi"
+    ]
 
-    print("-------------------------------------")
+    baris = []
+
+    for properti in data:
+        baris.append([
+            properti["id_properti"],
+            properti["nama_kos"],
+            properti["alamat"],
+            properti["telepon_pemilik"],
+            properti["jumlah_lantai"],
+            properti["deskripsi"]
+        ])
+
+    # Menentukan lebar kolom berdasarkan teks terpanjang
+    lebar = [len(teks) for teks in judul]
+
+    for isi_baris in baris:
+        for i in range(len(judul)):
+            lebar[i] = max(lebar[i], len(str(isi_baris[i])))
+
+    # Menampilkan tabel
+    print()
+    print(" | ".join(
+        judul[i].ljust(lebar[i])
+        for i in range(len(judul))
+    ))
+
+    print("-+-".join("-" * lebar[i] for i in range(len(judul))))
+
+    for isi_baris in baris:
+        print(" | ".join(
+            str(isi_baris[i]).ljust(lebar[i])
+            for i in range(len(judul))
+        ))
+
+    print("\n" + "-" * 50)
     print(f"Total properti: {len(data)}")
 
 
