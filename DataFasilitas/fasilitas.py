@@ -14,7 +14,7 @@ def menu_fasilitas():
         print("2. Lihat Semua Fasilitas")
         print("3. Ubah Fasilitas")
         print("4. Hapus Fasilitas")
-        print("0. Kembali")
+        print("0. Kembali ke dashboard")
         print("=====================================")
 
         pilihan = input("Pilih menu: ").strip()
@@ -28,7 +28,7 @@ def menu_fasilitas():
         elif pilihan == "4":
             hapus_fasilitas()
         elif pilihan == "0":
-            print("Kembali ke menu sebelumnya...")
+            print("Kembali ke dashboard...")
             break
         else:
             print("Pilihan tidak valid!")
