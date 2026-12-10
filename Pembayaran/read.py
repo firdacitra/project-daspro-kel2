@@ -1,107 +1,118 @@
-from pembayaran_data import baca_pembayaran
+
+from helper import baca_pembayaran
 
 
-def format_rupiah(angka):
-    return f"Rp {int(angka):,}".replace(",", ".")
+def tampilkan_tabel_pembayaran(data):
+    print("\n" + "=" * 125)
+    print("                         DATA PEMBAYARAN TEMAN KOS")
+    print("=" * 125)
 
-
-def tampilkan_tabel(daftar_pembayaran):
-    if len(daftar_pembayaran) == 0:
-        print("\n[INFO] Belum ada data pembayaran.")
+    if not data:
+        print("Belum ada data pembayaran.")
+        print("=" * 125)
         return
 
-    judul = ["ID", "ID Kamar", "Nama Penghuni", "Jumlah Bayar", "Bulan", "Status"]
-    baris = []
-    for p in daftar_pembayaran:
-        baris.append([
-            p["id_pembayaran"],
-            p["id_kamar"],
-            p["nama_penghuni"],
-            format_rupiah(p["jumlah_bayar"]),
-            p["bulan"],
-            p["status"]
-        ])
+    print(
+        f"{'ID BAYAR':<12}"
+        f"{'ID PENGHUNI':<14}"
+        f"{'NAMA PENGHUNI':<20}"
+        f"{'KAMAR':<9}"
+        f"{'JUMLAH':<16}"
+        f"{'PERIODE':<20}"
+        f"{'TGL BAYAR':<14}"
+        f"{'METODE':<12}"
+        f"{'STATUS':<15}"
+    )
 
-    # lebar tiap kolom ditentukan oleh panjang teks terpanjang di setiap kolom
-    lebar = [len(teks) for teks in judul]
-    for isi_baris in baris:
-        for i in range(len(judul)):
-            if len(str(isi_baris[i])) > lebar[i]:
-                lebar[i] = len(str(isi_baris[i]))
+    print("-" * 125)
 
-    print()
-    print(" | ".join(judul[i].ljust(lebar[i]) for i in range(len(judul))))
-    print("-+-".join("-" * lebar[i] for i in range(len(judul))))
-    for isi_baris in baris:
-        print(" | ".join(str(isi_baris[i]).ljust(lebar[i]) for i in range(len(judul))))
+    for p in data:
+        jumlah = int(p["jumlah_bayar"] or 0)
+        jumlah_format = f"Rp{jumlah:,}".replace(",", ".")
 
+        print(
+            f"{p['id_pembayaran']:<12}"
+            f"{p['id_penghuni']:<14}"
+            f"{p['nama_penghuni'][:18]:<20}"
+            f"{p['no_kamar']:<9}"
+            f"{jumlah_format:<16}"
+            f"{p['bulan'][:18]:<20}"
+            f"{(p['tanggal_bayar'] or '-'):<14}"
+            f"{(p['metode_pembayaran'] or '-'):<12}"
+            f"{p['status']:<15}"
+        )
 
-def tampilkan_ringkasan(daftar_pembayaran):
-    total = len(daftar_pembayaran)
-    total_nominal = sum(int(p["jumlah_bayar"]) for p in daftar_pembayaran)
-    print(f"\nTotal pembayaran: {total} | Total nominal: {format_rupiah(total_nominal)}")
-
-
-def tanya_kembali():
-    while True:
-        pilihan = input("\nApakah ingin kembali ke menu? (y/n): ").strip().lower()
-        if pilihan in ("y", "n"):
-            break
-        print("[GAGAL] Ketik y atau n saja.")
-    if pilihan == "y":
-        lihat_pembayaran()
-
-
-def cari_pembayaran():
-    print("\n=================== CARI PEMBAYARAN ===================")
-    while True:
-        kata = input("Masukkan nama penghuni yang dicari (atau ketik '0' untuk kembali): ").strip().lower()
-        if kata == "0":
-            lihat_pembayaran()
-            return
-        if kata == "":
-            print("[GAGAL] Nama penghuni tidak boleh kosong.")
-            continue
-        hasil = [p for p in baca_pembayaran() if kata in p["nama_penghuni"].lower()]
-        tampilkan_tabel(hasil)
-
-
-def filter_per_bulan(daftar_pembayaran):
-    while True:
-        bulan = input("\nMasukkan bulan (misalnya November): ").strip().lower()
-        if bulan != "":
-            break
-        print("[GAGAL] Bulan tidak boleh kosong.")
-    hasil = [p for p in daftar_pembayaran if p["bulan"].lower() == bulan]
-    tampilkan_tabel(hasil)
-    if len(hasil) > 0:
-        tampilkan_ringkasan(hasil)
+    print("=" * 125)
+    print(f"Total data pembayaran: {len(data)}")
 
 
 def lihat_pembayaran():
-    print("\n=================== DAFTAR PEMBAYARAN ===================")
-    print("1. Semua pembayaran")
-    print("2. Pembayaran per bulan")
-    print("3. Cari pembayaran berdasarkan nama penghuni")
-    print("0. Kembali ke menu utama")
-    pilihan = input("Pilih opsi (0-3): ").strip()
+    while True:
+        data = baca_pembayaran()
 
-    daftar_pembayaran = baca_pembayaran()
+        print("\n========== DATA PEMBAYARAN ==========")
+        print("1. Lihat Semua Pembayaran")
+        print("2. Filter Berdasarkan Status")
+        print("3. Filter Berdasarkan Periode")
+        print("0. Kembali")
+        print("=====================================")
 
-    if pilihan == "1":
-        tampilkan_tabel(daftar_pembayaran)
-        if len(daftar_pembayaran) > 0:
-            tampilkan_ringkasan(daftar_pembayaran)
-        tanya_kembali()
-    elif pilihan == "2":
-        filter_per_bulan(daftar_pembayaran)
-        tanya_kembali()
-    elif pilihan == "3":
-        cari_pembayaran()
-    elif pilihan == "0":
-        return
-    else:
-        print("[GAGAL] Pilihan tidak valid. Silakan pilih opsi 0-3.")
+        pilihan = input("Pilih menu: ").strip()
+
+        if pilihan == "1":
+            tampilkan_tabel_pembayaran(data)
+
+        elif pilihan == "2":
+            print("\nStatus Pembayaran:")
+            print("1. Belum Lunas")
+            print("2. Menunggu Verifikasi")
+            print("3. Lunas")
+
+            status = {
+                "1": "Belum Lunas",
+                "2": "Menunggu Verifikasi",
+                "3": "Lunas"
+            }
+
+            pilih_status = input("Pilih status: ").strip()
+
+            if pilih_status in status:
+                hasil = [
+                    p for p in data
+                    if p["status"].strip().lower()
+                    == status[pilih_status].lower()
+                ]
+
+                print(f"\nFilter Status: {status[pilih_status]}")
+                tampilkan_tabel_pembayaran(hasil)
+
+            else:
+                print("Pilihan status tidak valid!")
+
+        elif pilihan == "3":
+            bulan = input(
+                "\nMasukkan periode pembayaran: "
+            ).strip()
+
+            if bulan:
+                hasil = [
+                    p for p in data
+                    if p["bulan"].strip().lower() == bulan.lower()
+                ]
+
+                print(f"\nFilter Periode: {bulan}")
+                tampilkan_tabel_pembayaran(hasil)
+            else:
+                print("Periode tidak boleh kosong!")
+
+        elif pilihan == "0":
+            print("Kembali ke menu Pembayaran...")
+            break
+
+        else:
+            print("Pilihan tidak valid!")
+
+        input("\nTekan Enter untuk melanjutkan...")
 
 
 if __name__ == "__main__":

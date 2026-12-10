@@ -11,14 +11,12 @@ KOLOM_PEMBAYARAN = [
     "id_penghuni",
     "nama_penghuni",
     "no_kamar",
-    "jenis_pembayaran",
-    "metode_pembayaran",
     "jumlah_bayar",
     "bulan",
     "tanggal_bayar",
+    "metode_pembayaran",
     "status"
 ]
-
 
 def siapkan_file():
     if not os.path.exists(FILE_PEMBAYARAN):

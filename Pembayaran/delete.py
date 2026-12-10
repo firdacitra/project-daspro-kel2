@@ -1,72 +1,86 @@
-from pembayaran_data import baca_pembayaran, simpan_pembayaran
-from read import tampilkan_tabel, format_rupiah
-
-
-def cari_berdasarkan_id(daftar_pembayaran, id_pembayaran):
-    for p in daftar_pembayaran:
-        if p["id_pembayaran"] == id_pembayaran:
-            return p
-    return None
+from helper import baca_pembayaran, simpan_pembayaran
+from read import tampilkan_tabel_pembayaran
 
 
 def hapus_pembayaran():
-    print("\n=================== HAPUS PEMBAYARAN ===================")
-    daftar_pembayaran = baca_pembayaran()
-
-    if len(daftar_pembayaran) == 0:
-        print("Belum ada data pembayaran. Tambah pembayaran dulu.")
-        return
-
     while True:
-        tampilkan_tabel(daftar_pembayaran)
+        data = baca_pembayaran()
 
-        # pilih pembayaran yang mau dihapus
-        id_dicari = input("\nID pembayaran yang dihapus (ketik 'batal' untuk keluar): ").strip()
-        if id_dicari.lower() == "batal":
-            print("Hapus pembayaran dibatalkan.")
+        print("\n========== HAPUS DATA PEMBAYARAN ==========")
+
+        if not data:
+            print("Belum ada data pembayaran.")
             return
-        pembayaran = cari_berdasarkan_id(daftar_pembayaran, id_dicari)
-        if pembayaran is None:
-            print(f"[GAGAL] Pembayaran dengan ID {id_dicari} tidak ditemukan.")
-            continue
 
-        # tampilkan data yang akan dihapus
-        print("\nData yang akan dihapus:")
-        print(f"ID        : {pembayaran['id_pembayaran']}")
-        print(f"ID kamar  : {pembayaran['id_kamar']}")
-        print(f"Nama      : {pembayaran['nama_penghuni']}")
-        print(f"Jumlah    : {format_rupiah(pembayaran['jumlah_bayar'])}")
-        print(f"Bulan     : {pembayaran['bulan']}")
-        print(f"Status    : {pembayaran['status']}")
+        tampilkan_tabel_pembayaran(data)
 
-        # konfirmasi sebelum dihapus
-        while True:
-            setuju = input("\nYakin ingin menghapus data ini? (y/n): ").strip().lower()
-            if setuju in ("y", "n"):
-                break
-            print("[GAGAL] Ketik y atau n saja.")
+        id_cari = input(
+            "\nMasukkan ID Pembayaran yang ingin dihapus: "
+        ).strip().upper()
 
-        if setuju == "y":
-            daftar_pembayaran.remove(pembayaran)
-            simpan_pembayaran(daftar_pembayaran)
-            print("[SUKSES] Data pembayaran berhasil dihapus.")
+        pembayaran = next(
+            (
+                p for p in data
+                if p["id_pembayaran"].strip().upper() == id_cari
+            ),
+            None
+        )
+
+        if not pembayaran:
+            print("ID pembayaran tidak ditemukan!")
+
+            ulang = input(
+                "\nIngin mencari data lain? (y/n): "
+            ).strip().lower()
+
+            if ulang == "y":
+                continue
+            break
+
+        # Menampilkan detail pembayaran
+        print("\n========== DETAIL PEMBAYARAN ==========")
+        print(f"ID Pembayaran : {pembayaran['id_pembayaran']}")
+        print(f"ID Penghuni   : {pembayaran['id_penghuni']}")
+        print(f"Nama Penghuni : {pembayaran['nama_penghuni']}")
+        print(f"No. Kamar     : {pembayaran['no_kamar']}")
+        print(
+            f"Jumlah Bayar  : Rp{int(pembayaran['jumlah_bayar']):,}"
+            .replace(",", ".")
+        )
+        print(f"Periode       : {pembayaran['bulan']}")
+        print(f"Metode        : {pembayaran['metode_pembayaran'] or '-'}")
+        print(f"Tanggal Bayar : {pembayaran['tanggal_bayar'] or '-'}")
+        print(f"Status        : {pembayaran['status']}")
+        print("=======================================")
+
+        print("\nPERINGATAN!")
+        print("Data pembayaran yang dihapus tidak dapat dikembalikan.")
+
+        konfirmasi = input(
+            "\nYakin ingin menghapus data ini? (y/n): "
+        ).strip().lower()
+
+        if konfirmasi == "y":
+            konfirmasi_akhir = input(
+                "Konfirmasi sekali lagi? (y/n): "
+            ).strip().lower()
+
+            if konfirmasi_akhir == "y":
+                data.remove(pembayaran)
+                simpan_pembayaran(data)
+
+                print("\nData pembayaran berhasil dihapus!")
+            else:
+                print("\nPenghapusan dibatalkan.")
         else:
-            print("Penghapusan dibatalkan.")
+            print("\nPenghapusan dibatalkan.")
 
-        # kalau data sudah habis, tidak ada yang bisa dihapus lagi
-        if len(daftar_pembayaran) == 0:
-            print("\nSemua data pembayaran sudah dihapus.")
-            return
+        ulang = input(
+            "\nHapus pembayaran lainnya? (y/n): "
+        ).strip().lower()
 
-        # tanya mau lanjut atau tidak
-        while True:
-            lagi = input("\nHapus pembayaran lain? (y/n): ").strip().lower()
-            if lagi in ("y", "n"):
-                break
-            print("[GAGAL] Ketik y atau n saja.")
-        if lagi == "n":
-            print("Selesai menghapus pembayaran.")
-            return
+        if ulang != "y":
+            break
 
 
 if __name__ == "__main__":
