@@ -1,64 +1,129 @@
+
 import time
-import os
+import sys
+from pathlib import Path
+from getpass import getpass
 
-def load_data_csv(users_csv):
-    data_user = {}
-    
-    lokasi_folder = os.path.dirname(__file__)
+# Mengambil lokasi folder utama project
+PROJECT_DIR = Path(__file__).resolve().parent.parent
 
-    path_lengkap = os.path.join(lokasi_folder, users_csv)
-    
-    try:
-        with open(path_lengkap, "r") as file:
-            baris_data = file.readlines()
-            for baris in baris_data:
-                akun = baris.strip().split(',')
-                if len(akun) == 2:
-                    data_user[akun[0]] = akun[1]
-    except FileNotFoundError:
-        print(f"Error: File '{users_csv}' tidak ditemukan di lokasi: {path_lengkap}")
-    
-    return data_user
+# Menambahkan folder project dan Login ke pencarian modul
+sys.path.insert(0, str(PROJECT_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-def jalankan_login():
-    users = load_data_csv("users.csv")
-    
-    if not users:
-        print("Sistem dihentikan karena data user tidak tersedia.")
-        return
+from helper import baca_users, hash_password
+from registrasi import registrasi_penghuni
+from Dashboard.dashboard import dashboard
 
-    batas_percobaan = 3
+
+BATAS_PERCOBAAN = 3
+WAKTU_KUNCI = 300
+
+
+def proses_login():
     percobaan = 0
 
     while True:
-        print("\n=== SISTEM LOGIN ===")
-        input_username = input("Username: ")
-        input_password = input("Password: ")
+        data_users = baca_users()
 
-        if input_username in users and users[input_username] == input_password:
-            print(f"\n[SUKSES] Login berhasil! Selamat datang, {input_username}.")
-            break  
+        print("\n================================")
+        print("          LOGIN TEMAN KOS")
+        print("================================")
+
+        username = input("Username : ").strip()
+        password = getpass("Password : ")
+
+        password_hash = hash_password(password)
+        akun_ditemukan = None
+
+        for akun in data_users:
+            if akun["username"].lower() == username.lower():
+                if (
+                    akun["password"] == password
+                    or akun["password"] == password_hash
+                ):
+                    akun_ditemukan = akun
+                    break
+
+        if akun_ditemukan:
+            print("\nLogin berhasil!")
+            print(f"Selamat datang, {username}!")
+            return akun_ditemukan
+
+        percobaan += 1
+        sisa = BATAS_PERCOBAAN - percobaan
+
+        print("\nUsername atau password salah!")
+
+        if sisa > 0:
+            print(f"Sisa percobaan: {sisa}")
+
+        if percobaan >= BATAS_PERCOBAAN:
+            print("\n================================")
+            print("       AKUN SEMENTARA DIKUNCI")
+            print("================================")
+            print("Terlalu banyak percobaan login.")
+            print("Silakan tunggu selama 5 menit.")
+
+            waktu_tunggu = WAKTU_KUNCI
+
+            while waktu_tunggu > 0:
+                menit = waktu_tunggu // 60
+                detik = waktu_tunggu % 60
+
+                print(
+                    f"Waktu tersisa: {menit:02d}:{detik:02d}",
+                    end="\r"
+                )
+
+                time.sleep(1)
+                waktu_tunggu -= 1
+
+            print("\nWaktu penguncian selesai.")
+            percobaan = 0
+
+
+def menu_awal():
+    while True:
+        print("\n================================")
+        print("           TEMAN KOS")
+        print("================================")
+        print("1. Login")
+        print("2. Registrasi Penghuni")
+        print("0. Keluar")
+        print("================================")
+
+        pilihan = input("Pilih menu: ").strip()
+
+        if pilihan == "1":
+            akun = proses_login()
+
+            if akun["role"] == "admin":
+                print("\nAnda masuk sebagai ADMIN.")
+                dashboard()
+
+            elif akun["role"] == "penghuni":
+                print("\nAnda masuk sebagai PENGHUNI.")
+                print(f"ID Penghuni : {akun['id_penghuni']}")
+                print("Dashboard Penghuni belum tersedia.")
+
+                input("\nTekan Enter untuk kembali...")
+
+            else:
+                print("Role akun tidak dikenali.")
+                input("\nTekan Enter untuk kembali...")
+
+        elif pilihan == "2":
+            registrasi_penghuni()
+            input("\nTekan Enter untuk kembali...")
+
+        elif pilihan == "0":
+            print("\nTerima kasih telah menggunakan Teman Kos!")
+            break
+
         else:
-            percobaan += 1
-            sisa = batas_percobaan - percobaan
-            print(f"[GAGAL] Username atau password salah. Sisa percobaan: {sisa}")
+            print("\nPilihan tidak valid!")
 
-            if percobaan >= batas_percobaan:
-                print("\n[TERKUNCI] Anda telah gagal login 3 kali beruntun.")
-                print("Sistem dikunci selama 5 menit. Harap tunggu...")
-                
-                waktu_tunggu = 300 
-                
-                # hitung mundur 
-                while waktu_tunggu > 0:
-                    menit = waktu_tunggu // 60
-                    detik = waktu_tunggu % 60
-                    # end="\r" membuat teks menimpa baris yang sama, tidak membuat baris baru
-                    print(f"Waktu tersisa: {menit:02d}:{detik:02d} ", end="\r")
-                    time.sleep(1)
-                    waktu_tunggu -= 1
-                    
-                print("\n\n[TERBUKA] Waktu tunggu selesai. Silakan coba lagi.")
-                percobaan = 0
 
-jalankan_login()
+if __name__ == "__main__":
+    menu_awal()
