@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from helper import baca_users, hash_password
 from registrasi import registrasi_penghuni
 from Dashboard.dashboard import dashboard
-from DashboardPenghuni.dashboardPenghuni import dashboard_penghuni 
+from DashboardPenghuni.DashboardPenghuni import dashboard_penghuni 
 
 
 BATAS_PERCOBAAN = 3
