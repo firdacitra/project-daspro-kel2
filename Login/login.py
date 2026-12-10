@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from helper import baca_users, hash_password
 from registrasi import registrasi_penghuni
 from Dashboard.dashboard import dashboard
+from DashboardPenghuni.dashboardPenghuni import dashboard_penghuni 
 
 
 BATAS_PERCOBAAN = 3
@@ -103,11 +104,7 @@ def menu_awal():
                 dashboard()
 
             elif akun["role"] == "penghuni":
-                print("\nAnda masuk sebagai PENGHUNI.")
-                print(f"ID Penghuni : {akun['id_penghuni']}")
-                print("Dashboard Penghuni belum tersedia.")
-
-                input("\nTekan Enter untuk kembali...")
+                dashboard_penghuni(akun["id_penghuni"])
 
             else:
                 print("Role akun tidak dikenali.")
