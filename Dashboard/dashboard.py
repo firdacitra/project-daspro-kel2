@@ -76,6 +76,7 @@ def jalankan_modul(nama_folder, nama_file):
 
 
 # Menu utama dashboard
+# Menu utama dashboard
 def dashboard():
     while True:
         bersihkan_layar()
@@ -109,8 +110,24 @@ def dashboard():
             jalankan_modul("Pembayaran", "pembayaran.py")
 
         elif pilihan == "0":
-            print("\nBerhasil logout dari Teman Kos.")
-            return
+            print("\n================================")
+            print("         KONFIRMASI LOGOUT")
+            print("================================")
+            konfirmasi = input(
+                "Apakah Anda yakin ingin logout? (y/n): "
+            ).strip().lower()
+
+            if konfirmasi == "y":
+                print("\nBerhasil logout dari Teman Kos.")
+                return
+
+            elif konfirmasi == "n":
+                print("\nLogout dibatalkan.")
+
+            else:
+                print("\nPilihan tidak valid. Logout dibatalkan.")
+
+            input("\nTekan Enter untuk kembali...")
 
         else:
             print("\nPilihan tidak valid!")
