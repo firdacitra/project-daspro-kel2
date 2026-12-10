@@ -1,7 +1,8 @@
-
+from datetime import datetime
 from helper import (
     baca_penghuni,
     simpan_penghuni,
+    baca_kamar,
     generate_id,
     kamar_tersedia,
     ubah_status_kamar,
@@ -35,7 +36,7 @@ def tampilkan_tabel_penghuni():
     for p in data:
         print(
             f"{p['id_penghuni']:<10}"
-            f"{p['nama']:<22}"
+            f"{p['nama'][:20]:<22}"
             f"{p['no_hp']:<16}"
             f"{p['ktp']:<20}"
             f"{p['no_kamar']:<12}"
@@ -43,92 +44,182 @@ def tampilkan_tabel_penghuni():
         )
 
     print("=" * 100)
+    print(f"Total penghuni: {len(data)}")
+
+
+def tampilkan_tabel_kamar():
+    data = baca_kamar()
+
+    print("\n" + "=" * 85)
+    print("                         DAFTAR DATA KAMAR")
+    print("=" * 85)
+
+    if not data:
+        print("Belum ada data kamar.")
+        print("=" * 85)
+        return False
+
+    print(
+        f"{'ID KAMAR':<12}"
+        f"{'NO KAMAR':<15}"
+        f"{'TIPE KAMAR':<18}"
+        f"{'HARGA SEWA':<18}"
+        f"{'STATUS':<15}"
+    )
+
+    print("-" * 85)
+
+    for kamar in data:
+        print(
+            f"{kamar['id_kamar']:<12}"
+            f"{kamar['nomor_kamar']:<15}"
+            f"{kamar['tipe_kamar']:<18}"
+            f"{kamar['harga_sewa']:<18}"
+            f"{kamar['status_ketersediaan']:<15}"
+        )
+
+    print("=" * 85)
+
+    tersedia = sum(
+        1 for kamar in data
+        if kamar["status_ketersediaan"].strip().lower() == "tersedia"
+    )
+
+    print(f"Total kamar: {len(data)}")
+    print(f"Kamar tersedia: {tersedia}")
+    print(f"Kamar terisi: {len(data) - tersedia}")
+
+    return True
 
 
 def tambah_penghuni():
     while True:
         print("\n========== TAMBAH DATA PENGHUNI ==========")
 
-        # Tampilkan data penghuni yang sudah tersimpan
         tampilkan_tabel_penghuni()
+
+        if not tampilkan_tabel_kamar():
+            print("\nSilakan tambahkan data kamar terlebih dahulu.")
+            return
 
         print("\n--- INPUT DATA PENGHUNI BARU ---")
 
-        nama = input("Nama lengkap       : ").strip()
-        no_hp = input("Nomor HP           : ").strip()
-        ktp = input("Nomor KTP          : ").strip()
-        jenis_kelamin = input("Jenis kelamin (L/P): ").strip().upper()
-        alamat_asal = input("Alamat asal        : ").strip()
-        no_kamar = input("Nomor kamar        : ").strip()
-        tanggal_masuk = input("Tanggal masuk (YYYY-MM-DD): ").strip()
+        # Input nama
+        while True:
+            nama = input("Nama lengkap       : ").strip()
 
-        # Validasi input kosong
-        if not all([
-            nama, no_hp, ktp, jenis_kelamin,
-            alamat_asal, no_kamar, tanggal_masuk
-        ]):
-            print("\nSemua data wajib diisi!")
+            if nama:
+                break
 
-        # Validasi nomor HP
-        elif not no_hp.isdigit():
-            print("\nNomor HP harus berupa angka!")
+            print("Nama lengkap wajib diisi!")
 
-        # Validasi KTP
-        elif not ktp.isdigit() or len(ktp) != 16:
-            print("\nNomor KTP harus terdiri dari 16 digit!")
+        # Input nomor HP
+        while True:
+            no_hp = input("Nomor HP           : ").strip()
 
-        # Validasi jenis kelamin
-        elif jenis_kelamin not in ["L", "P"]:
-            print("\nJenis kelamin hanya boleh L atau P!")
-
-        # Validasi tanggal
-        elif not tanggal_valid(tanggal_masuk):
-            print("\nFormat tanggal salah! Gunakan YYYY-MM-DD.")
-
-        else:
-            data = baca_penghuni()
-
-            # Cek KTP duplikat
-            if any(p["ktp"] == ktp for p in data):
-                print("\nNomor KTP sudah terdaftar!")
-
-            # Cek kamar tersedia
-            elif not kamar_tersedia(no_kamar):
-                print("\nKamar tidak ditemukan atau tidak tersedia!")
-
+            if not no_hp.isdigit():
+                print("Nomor HP harus berupa angka!")
+            elif len(no_hp) > 15:
+                print("Nomor HP maksimal 15 digit!")
+            elif not no_hp:
+                print("Nomor HP wajib diisi!")
             else:
-                id_penghuni = generate_id()
+                break
 
-                penghuni_baru = {
-                    "id_penghuni": id_penghuni,
-                    "nama": nama,
-                    "no_hp": no_hp,
-                    "ktp": ktp,
-                    "jenis_kelamin": (
-                        "Laki-laki" if jenis_kelamin == "L"
-                        else "Perempuan"
-                    ),
-                    "alamat_asal": alamat_asal,
-                    "no_kamar": no_kamar,
-                    "tanggal_masuk": tanggal_masuk,
-                    "tanggal_keluar": "",
-                    "status": "Aktif"
-                }
+        # Input nomor KTP
+        while True:
+            ktp = input("Nomor KTP          : ").strip()
 
-                # Simpan data penghuni
-                data.append(penghuni_baru)
-                simpan_penghuni(data)
+            if not ktp:
+                print("Nomor KTP wajib diisi!")
+            elif not ktp.isdigit() or len(ktp) != 16:
+                print("Nomor KTP harus terdiri dari 16 digit!")
+            elif any(p["ktp"] == ktp for p in baca_penghuni()):
+                print("Nomor KTP sudah terdaftar!")
+            else:
+                break
 
-                # Ubah status kamar menjadi Terisi
-                ubah_status_kamar(no_kamar, "Terisi")
+        # Input jenis kelamin
+        while True:
+            jenis_kelamin = input(
+                "Jenis kelamin (L/P): "
+            ).strip().upper()
 
-                print("\nData penghuni berhasil ditambahkan!")
-                print(f"ID Penghuni : {id_penghuni}")
-                print(f"Nama        : {nama}")
-                print(f"Nomor Kamar : {no_kamar}")
+            if jenis_kelamin in ["L", "P"]:
+                break
 
-        # Tanya apakah ingin menambahkan data lagi
+            print("Jenis kelamin hanya boleh L atau P!")
+
+        # Input alamat
+        while True:
+            alamat_asal = input("Alamat asal        : ").strip()
+
+            if alamat_asal:
+                break
+
+            print("Alamat asal wajib diisi!")
+
+        # Input nomor kamar
+        while True:
+            no_kamar = input("Nomor kamar        : ").strip()
+
+            if not no_kamar:
+                print("Nomor kamar wajib diisi!")
+            elif not kamar_tersedia(no_kamar):
+                print("Kamar tidak ditemukan atau tidak tersedia!")
+                tampilkan_tabel_kamar()
+            else:
+                break
+
+        # Input tanggal masuk
+        while True:
+            tanggal_masuk = input(
+                "Tanggal masuk (YYYY-MM-DD): "
+            ).strip()
+
+            if not tanggal_masuk:
+                print("Tanggal masuk wajib diisi!")
+            elif not tanggal_valid(tanggal_masuk):
+                print("Format tanggal salah! Gunakan YYYY-MM-DD.")
+            elif datetime.strptime(
+                tanggal_masuk, "%Y-%m-%d"
+            ).date() < datetime.today().date():
+                print("Tanggal masuk tidak boleh sebelum hari ini!")
+            else:
+                break
+
+        # Simpan data setelah seluruh input valid
+        data = baca_penghuni()
+        id_penghuni = generate_id()
+
+        penghuni_baru = {
+            "id_penghuni": id_penghuni,
+            "nama": nama,
+            "no_hp": no_hp,
+            "ktp": ktp,
+            "jenis_kelamin": (
+                "Laki-laki" if jenis_kelamin == "L"
+                else "Perempuan"
+            ),
+            "alamat_asal": alamat_asal,
+            "no_kamar": no_kamar,
+            "tanggal_masuk": tanggal_masuk,
+            "tanggal_keluar": "",
+            "status": "Aktif"
+        }
+
+        data.append(penghuni_baru)
+        simpan_penghuni(data)
+
+        ubah_status_kamar(no_kamar, "Terisi")
+
+        print("\nData penghuni berhasil ditambahkan!")
+        print(f"ID Penghuni : {id_penghuni}")
+        print(f"Nama        : {nama}")
+        print(f"Nomor Kamar : {no_kamar}")
+
         print("\n----------------------------------------")
+
         ulang = input(
             "Apakah ingin menambahkan data lagi? (y/n): "
         ).strip().lower()
@@ -136,3 +227,7 @@ def tambah_penghuni():
         if ulang != "y":
             print("\nKembali ke menu Data Penghuni...")
             break
+
+
+if __name__ == "__main__":
+    tambah_penghuni()
