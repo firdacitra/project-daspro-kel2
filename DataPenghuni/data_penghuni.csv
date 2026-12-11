@@ -1,7 +1,2 @@
 id_penghuni,nama,no_hp,ktp,jenis_kelamin,alamat_asal,no_kamar,tanggal_masuk,tanggal_keluar,status
-PG001,Firda Citra A,081226008441,3302126509080001,Perempuan,Purwokerto,1,2008-09-25,,Aktif
-PG002,Fahreza Ganteng,081243719123,3302126509070001,Laki-laki,Cimahi,3,2007-08-16,,Aktif
-PG003,Lyakaretha Nawala,081226008442,3302126509080003,Perempuan,BSD,9,2007-09-08,,Aktif
-PG004,Zulfaqi,08373798079879832798,3795846750293748,Laki-laki,Bandung,5,2007-08-16,2005-12-12,Tidak Aktif
-PG005,Albar,081225497191,3302126509080009,Laki-laki,Pwt,2,2026-08-20,,Aktif
-PG006,Citra,0812260084413,3302126509080008,Perempuan,Banyumas,10,2026-12-10,2027-07-09,Tidak Aktif
+PG001,Firda Citra A,083824553638,3302126509080001,Perempuan,Pwt,1,2008-09-25,,Aktif
