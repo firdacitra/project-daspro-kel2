@@ -46,6 +46,7 @@ def tampilkan_profil(id_penghuni):
     print("=" * 55)
 
 
+
 def ubah_nomor_hp(id_penghuni):
     data = baca_penghuni()
 
@@ -64,9 +65,14 @@ def ubah_nomor_hp(id_penghuni):
 
     print("\n========== UBAH NOMOR HP ==========")
     print(f"Nomor HP saat ini : {penghuni.get('no_hp', '-')}")
+    print("Ketik 0 untuk kembali ke menu profil.")
 
     while True:
         no_hp = input("Nomor HP baru     : ").strip()
+
+        if no_hp == "0":
+            print("[INFO] Kembali ke menu profil.")
+            return
 
         if not no_hp:
             print("[GAGAL] Nomor HP tidak boleh kosong.")
@@ -86,7 +92,7 @@ def ubah_nomor_hp(id_penghuni):
         if simpan_penghuni(data):
             print("[SUKSES] Nomor HP berhasil diperbarui.")
     else:
-        print("Perubahan nomor HP dibatalkan.")
+        print("[INFO] Perubahan nomor HP dibatalkan.")
 
 
 def ubah_alamat(id_penghuni):
@@ -107,9 +113,14 @@ def ubah_alamat(id_penghuni):
 
     print("\n========== UBAH ALAMAT ASAL ==========")
     print(f"Alamat saat ini : {penghuni.get('alamat_asal', '-')}")
+    print("Ketik 0 untuk kembali ke menu profil.")
 
     while True:
         alamat = input("Alamat baru     : ").strip()
+
+        if alamat == "0":
+            print("[INFO] Kembali ke menu profil.")
+            return
 
         if not alamat:
             print("[GAGAL] Alamat tidak boleh kosong.")
@@ -125,7 +136,7 @@ def ubah_alamat(id_penghuni):
         if simpan_penghuni(data):
             print("[SUKSES] Alamat berhasil diperbarui.")
     else:
-        print("Perubahan alamat dibatalkan.")
+        print("[INFO] Perubahan alamat dibatalkan.")
 
 
 def menu_profil(id_penghuni):

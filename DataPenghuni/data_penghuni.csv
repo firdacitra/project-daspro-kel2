@@ -1,4 +1,4 @@
 id_penghuni,nama,no_hp,ktp,jenis_kelamin,alamat_asal,id_properti,no_kamar,tanggal_masuk,tanggal_keluar,status
 PG001,Firda Citra A,083825543738,3302126509080001,Perempuan,Purwokerto,P002,1,2008-09-25,,Aktif
-PG002,Ejaja,08,0987654321234567,Laki-laki,P,P001,1,2026-12-20,,Aktif
+PG002,Ejaja,082328843491,0987654321234567,Laki-laki,P,P001,1,2026-12-20,,Aktif
 PG004,Eja,090909090909,1212121212121212,Perempuan,Cihuy,P002,2,2026-12-25,2026-12-30,Tidak Aktif
