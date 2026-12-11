@@ -1,33 +1,52 @@
-#helper
+
+# HELPER DASHBOARD PENGHUNI
 
 import csv
 from pathlib import Path
 
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
-FILE_PENGHUNI = PROJECT_DIR / "DataPenghuni" / "data_penghuni.csv"
+FILE_PENGHUNI = (
+    PROJECT_DIR / "DataPenghuni" / "data_penghuni.csv"
+)
 
 
 def baca_penghuni():
     if not FILE_PENGHUNI.exists():
-        print("File data penghuni tidak ditemukan!")
+        print("[GAGAL] File data penghuni tidak ditemukan!")
         return []
 
     try:
-        with open(FILE_PENGHUNI, "r", newline="", encoding="utf-8") as file:
+        with open(
+            FILE_PENGHUNI,
+            "r",
+            newline="",
+            encoding="utf-8-sig"
+        ) as file:
+
             reader = csv.DictReader(file)
+
+            if not reader.fieldnames:
+                print("[GAGAL] File data penghuni tidak memiliki header.")
+                return []
+
             return list(reader)
 
-    except (OSError, csv.Error):
-        print("Terjadi kesalahan saat membaca data penghuni.")
+    except (OSError, csv.Error) as error:
+        print(f"[GAGAL] Tidak dapat membaca data penghuni: {error}")
         return []
 
 
 def cari_penghuni(id_penghuni):
     data = baca_penghuni()
 
+    id_penghuni = str(id_penghuni).strip().lower()
+
     for penghuni in data:
-        if penghuni["id_penghuni"].strip().lower() == id_penghuni.strip().lower():
+        id_data = penghuni.get("id_penghuni", "").strip().lower()
+
+        if id_data == id_penghuni:
             return penghuni
 
     return None

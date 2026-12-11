@@ -3,16 +3,17 @@ import os
 import subprocess
 import sys
 from pathlib import Path
+from Pengumuman.pengumuman import menu_pengumuman
 
 # Lokasi folder utama project
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 
 # Lokasi file CSV
-FILE_PENGHUNI = PROJECT_DIR / "Data Penghuni" / "data_penghuni.csv"
+FILE_PENGHUNI = PROJECT_DIR / "DataPenghuni" / "data_penghuni.csv"
 FILE_KAMAR = PROJECT_DIR / "DataKamar" / "kamar.csv"
 FILE_PROPERTI = PROJECT_DIR / "DataProperti" / "properti.csv"
-FILE_FASILITAS = PROJECT_DIR / "Fasilitas" / "fasilitas.csv"
+FILE_FASILITAS = PROJECT_DIR / "DataFasilitas" / "fasilitas.csv"
 FILE_PEMBAYARAN = PROJECT_DIR / "Pembayaran" / "pembayaran.csv"
 
 
@@ -89,6 +90,7 @@ def dashboard():
         print("3. Data Properti")
         print("4. Fasilitas Kos")
         print("5. Pembayaran")
+        print("6. Pengumuman")
         print("0. Logout")
         print("-" * 55)
 
@@ -108,6 +110,9 @@ def dashboard():
 
         elif pilihan == "5":
             jalankan_modul("Pembayaran", "pembayaran.py")
+            
+        elif pilihan == "6":
+            menu_pengumuman()
 
         elif pilihan == "0":
             print("\n================================")

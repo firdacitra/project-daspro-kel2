@@ -1,5 +1,5 @@
 
-from DataPenghuni.helper import (
+from helper import (
     baca_penghuni,
     baca_properti,
     tampilkan_tabel_penghuni
@@ -13,6 +13,7 @@ def tampilkan_daftar_properti(data):
 
     if not data:
         print("Belum ada data properti.")
+        print("=" * 65)
         return False
 
     print(f"{'ID PROPERTI':<18}{'NAMA KOS':<30}")
@@ -33,6 +34,7 @@ def pilih_properti():
         data_properti = baca_properti()
 
         if not tampilkan_daftar_properti(data_properti):
+            input("\nTekan Enter untuk kembali...")
             return None
 
         id_properti = input(
@@ -54,7 +56,43 @@ def pilih_properti():
         if properti:
             return properti
 
-        print("[GAGAL] ID properti tidak ditemukan.")
+        print("[GAGAL] ID properti tidak ditemukan. Silakan coba lagi.")
+
+
+def filter_penghuni(data):
+    while True:
+        print("\n========== FILTER DATA PENGHUNI ==========")
+        print("1. Semua Penghuni")
+        print("2. Penghuni Aktif")
+        print("3. Penghuni Tidak Aktif")
+        print("0. Kembali")
+
+        pilihan = input("Pilih menu: ").strip()
+
+        if pilihan == "1":
+            hasil = data
+
+        elif pilihan == "2":
+            hasil = [
+                p for p in data
+                if p.get("status", "").strip().lower() == "aktif"
+            ]
+
+        elif pilihan == "3":
+            hasil = [
+                p for p in data
+                if p.get("status", "").strip().lower() == "tidak aktif"
+            ]
+
+        elif pilihan == "0":
+            return
+
+        else:
+            print("[GAGAL] Pilihan tidak valid. Silakan pilih kembali.")
+            continue
+
+        tampilkan_tabel_penghuni(hasil)
+        input("\nTekan Enter untuk kembali ke filter...")
 
 
 def tampilkan_penghuni():
@@ -62,7 +100,8 @@ def tampilkan_penghuni():
         print("\n========== LIHAT DATA PENGHUNI ==========")
         print("1. Lihat Berdasarkan Properti")
         print("2. Lihat Semua Properti")
-        print("0. Kembali")
+        print("0. Kembali ke Menu Data Penghuni")
+        print("=========================================")
 
         pilihan = input("Pilih menu: ").strip()
 
@@ -72,7 +111,7 @@ def tampilkan_penghuni():
             if properti is None:
                 continue
 
-            id_properti = properti["id_properti"]
+            id_properti = properti.get("id_properti", "")
 
             data = [
                 p for p in baca_penghuni()
@@ -82,7 +121,8 @@ def tampilkan_penghuni():
 
             while True:
                 print(
-                    f"\n========== PENGHUNI {properti['nama_kos'].upper()} =========="
+                    f"\n========== PENGHUNI "
+                    f"{properti.get('nama_kos', '').upper()} =========="
                 )
                 print("1. Semua Penghuni")
                 print("2. Penghuni Aktif")
@@ -103,7 +143,8 @@ def tampilkan_penghuni():
                 elif filter_data == "3":
                     hasil = [
                         p for p in data
-                        if p.get("status", "").strip().lower() == "tidak aktif"
+                        if p.get("status", "").strip().lower()
+                        == "tidak aktif"
                     ]
 
                 elif filter_data == "0":
@@ -113,49 +154,30 @@ def tampilkan_penghuni():
                     print("[GAGAL] Pilihan tidak valid.")
                     continue
 
-                print(f"\nProperti: {properti['nama_kos']}")
                 tampilkan_tabel_penghuni(hasil)
                 input("\nTekan Enter untuk melanjutkan...")
+
+                # Baca ulang agar perubahan terbaru ikut ditampilkan
+                data = [
+                    p for p in baca_penghuni()
+                    if p.get("id_properti", "").strip().lower()
+                    == id_properti.strip().lower()
+                ]
 
         elif pilihan == "2":
-            data = baca_penghuni()
-
             while True:
-                print("\n========== SEMUA DATA PENGHUNI ==========")
-                print("1. Semua Penghuni")
-                print("2. Penghuni Aktif")
-                print("3. Penghuni Tidak Aktif")
-                print("0. Kembali")
+                data = baca_penghuni()
+                filter_penghuni(data)
 
-                filter_data = input("Pilih menu: ").strip()
-
-                if filter_data == "1":
-                    hasil = data
-
-                elif filter_data == "2":
-                    hasil = [
-                        p for p in data
-                        if p.get("status", "").strip().lower() == "aktif"
-                    ]
-
-                elif filter_data == "3":
-                    hasil = [
-                        p for p in data
-                        if p.get("status", "").strip().lower() == "tidak aktif"
-                    ]
-
-                elif filter_data == "0":
-                    break
-
-                else:
-                    print("[GAGAL] Pilihan tidak valid.")
-                    continue
-
-                tampilkan_tabel_penghuni(hasil)
-                input("\nTekan Enter untuk melanjutkan...")
+                # Kembali ke menu utama setelah filter selesai
+                break
 
         elif pilihan == "0":
             return
 
         else:
-            print("[GAGAL] Pilihan tidak valid.")
+            print("[GAGAL] Pilihan tidak valid. Silakan coba lagi.")
+
+
+if __name__ == "__main__":
+    tampilkan_penghuni()

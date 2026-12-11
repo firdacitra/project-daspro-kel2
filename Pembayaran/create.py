@@ -23,64 +23,149 @@ FILE_KAMAR = os.path.join(
 )
 
 
-def baca_data_penghuni():
-    if not os.path.exists(FILE_PENGHUNI):
-        print("File data penghuni tidak ditemukan!")
+def baca_data_csv(file_path):
+    if not os.path.exists(file_path):
+        print(f"[GAGAL] File tidak ditemukan: {file_path}")
         return []
 
-    with open(FILE_PENGHUNI, "r", newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
+    try:
+        with open(
+            file_path,
+            "r",
+            newline="",
+            encoding="utf-8-sig"
+        ) as file:
+            return list(csv.DictReader(file))
 
-
-def baca_data_kamar():
-    if not os.path.exists(FILE_KAMAR):
-        print("File data kamar tidak ditemukan!")
+    except (OSError, csv.Error) as error:
+        print(f"[GAGAL] Tidak dapat membaca file: {error}")
         return []
-
-    with open(FILE_KAMAR, "r", newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
 
 
 def tampilkan_penghuni_aktif(data):
-    print("\n" + "=" * 85)
+    print("\n" + "=" * 90)
     print("                         DATA PENGHUNI AKTIF")
-    print("=" * 85)
+    print("=" * 90)
 
     if not data:
         print("Belum ada penghuni aktif.")
-        print("=" * 85)
+        print("=" * 90)
         return
 
     print(
         f"{'ID PENGHUNI':<15}"
         f"{'NAMA':<25}"
-        f"{'NO HP':<18}"
-        f"{'NO KAMAR':<15}"
-        f"{'STATUS':<12}"
+        f"{'NO HP':<16}"
+        f"{'ID PROPERTI':<15}"
+        f"{'NO KAMAR':<12}"
     )
-    print("-" * 85)
+    print("-" * 90)
 
     for penghuni in data:
         print(
-            f"{penghuni['id_penghuni']:<15}"
-            f"{penghuni['nama'][:23]:<25}"
-            f"{penghuni['no_hp']:<18}"
-            f"{penghuni['no_kamar']:<15}"
-            f"{penghuni['status']:<12}"
+            f"{penghuni.get('id_penghuni', ''):<15}"
+            f"{penghuni.get('nama', '')[:23]:<25}"
+            f"{penghuni.get('no_hp', ''):<16}"
+            f"{penghuni.get('id_properti', ''):<15}"
+            f"{penghuni.get('no_kamar', ''):<12}"
         )
 
-    print("=" * 85)
+    print("=" * 90)
+
+
+def pilih_penghuni(data):
+    while True:
+        cari = input(
+            "\nMasukkan ID atau Nama Penghuni (0 untuk kembali): "
+        ).strip()
+
+        if cari == "0":
+            return None
+
+        if not cari:
+            print("[GAGAL] ID atau nama tidak boleh kosong.")
+            continue
+
+        hasil_cari = [
+            p for p in data
+            if (
+                cari.lower() == p.get("id_penghuni", "").strip().lower()
+                or cari.lower() in p.get("nama", "").strip().lower()
+            )
+        ]
+
+        if not hasil_cari:
+            print("[GAGAL] Penghuni tidak ditemukan.")
+            continue
+
+        if len(hasil_cari) == 1:
+            return hasil_cari[0]
+
+        print("\nDitemukan beberapa penghuni:")
+        tampilkan_penghuni_aktif(hasil_cari)
+
+        while True:
+            id_pilihan = input(
+                "Masukkan ID penghuni yang dimaksud (0 untuk batal): "
+            ).strip().upper()
+
+            if id_pilihan == "0":
+                break
+
+            penghuni = next(
+                (
+                    p for p in hasil_cari
+                    if p.get("id_penghuni", "").strip().upper()
+                    == id_pilihan
+                ),
+                None
+            )
+
+            if penghuni:
+                return penghuni
+
+            print("[GAGAL] ID tidak sesuai dengan hasil pencarian.")
+
+
+def cari_kamar_penghuni(penghuni, data_kamar):
+    id_properti = penghuni.get("id_properti", "").strip()
+    no_kamar = penghuni.get("no_kamar", "").strip()
+
+    for kamar in data_kamar:
+        if (
+            kamar.get("id_properti", "").strip().lower()
+            == id_properti.lower()
+            and kamar.get("nomor_kamar", "").strip().lower()
+            == no_kamar.lower()
+        ):
+            return kamar
+
+    return None
+
+
+def format_rupiah(jumlah):
+    return "Rp" + f"{jumlah:,}".replace(",", ".")
+
+
+def konfirmasi(pesan):
+    while True:
+        jawaban = input(pesan).strip().lower()
+
+        if jawaban in ["y", "n"]:
+            return jawaban
+
+        print("[GAGAL] Masukkan y atau n.")
 
 
 def tambah_pembayaran():
     while True:
         print("\n========== TAMBAH TAGIHAN SEWA KOS ==========")
 
-        data_penghuni = baca_data_penghuni()
+        data_penghuni = baca_data_csv(FILE_PENGHUNI)
 
         penghuni_aktif = [
             p for p in data_penghuni
-            if p["status"].strip().lower() == "aktif"
+            if p.get("status", "").strip().lower() == "aktif"
         ]
 
         if not penghuni_aktif:
@@ -89,181 +174,130 @@ def tambah_pembayaran():
 
         tampilkan_penghuni_aktif(penghuni_aktif)
 
-        # Memilih penghuni berdasarkan ID atau nama
-        while True:
-            cari = input(
-                "\nMasukkan ID atau Nama Penghuni: "
-            ).strip()
+        penghuni_dipilih = pilih_penghuni(penghuni_aktif)
 
-            if not cari:
-                print("ID atau nama penghuni tidak boleh kosong!")
-                continue
-
-            hasil_cari = [
-                p for p in penghuni_aktif
-                if (
-                    cari.lower() == p["id_penghuni"].strip().lower()
-                    or cari.lower() in p["nama"].strip().lower()
-                )
-            ]
-
-            if not hasil_cari:
-                print("Penghuni tidak ditemukan!")
-                continue
-
-            if len(hasil_cari) == 1:
-                penghuni_dipilih = hasil_cari[0]
-                break
-
-            print("\nDitemukan beberapa penghuni:")
-            tampilkan_penghuni_aktif(hasil_cari)
-
-            id_pilihan = input(
-                "\nMasukkan ID Penghuni yang dimaksud: "
-            ).strip().upper()
-
-            penghuni_dipilih = next(
-                (
-                    p for p in hasil_cari
-                    if p["id_penghuni"].strip().upper() == id_pilihan
-                ),
-                None
-            )
-
-            if penghuni_dipilih:
-                break
-
-            print("ID penghuni tidak sesuai dengan hasil pencarian!")
-
-        id_penghuni = penghuni_dipilih["id_penghuni"]
-
-        print("\nData Penghuni Terpilih")
-        print(f"ID Penghuni : {id_penghuni}")
-        print(f"Nama        : {penghuni_dipilih['nama']}")
-        print(f"No. Kamar   : {penghuni_dipilih['no_kamar']}")
-
-        # Mengambil harga kamar
-        data_kamar = baca_data_kamar()
-
-        if not data_kamar:
-            print("Data kamar belum tersedia atau file kamar kosong!")
+        if penghuni_dipilih is None:
+            print("Kembali ke menu pembayaran...")
             return
 
-        kamar_dipilih = next(
-            (
-                k for k in data_kamar
-                if k["nomor_kamar"].strip().lower()
-                == penghuni_dipilih["no_kamar"].strip().lower()
-            ),
-            None
+        id_penghuni = penghuni_dipilih.get("id_penghuni", "").strip()
+        id_properti = penghuni_dipilih.get("id_properti", "").strip()
+        no_kamar = penghuni_dipilih.get("no_kamar", "").strip()
+
+        if not id_properti or not no_kamar:
+            print("[GAGAL] Data properti atau nomor kamar penghuni belum lengkap.")
+            continue
+
+        print("\n========== DATA PENGHUNI TERPILIH ==========")
+        print(f"ID Penghuni : {id_penghuni}")
+        print(f"Nama        : {penghuni_dipilih.get('nama', '')}")
+        print(f"ID Properti : {id_properti}")
+        print(f"No. Kamar   : {no_kamar}")
+
+        data_kamar = baca_data_csv(FILE_KAMAR)
+
+        if not data_kamar:
+            print("[GAGAL] Data kamar belum tersedia.")
+            return
+
+        kamar_dipilih = cari_kamar_penghuni(
+            penghuni_dipilih,
+            data_kamar
         )
 
         if not kamar_dipilih:
-            print("Data kamar penghuni tidak ditemukan!")
-            return
-
-        # Mengambil nominal sewa
-        harga_sewa = kamar_dipilih["harga_sewa"].strip()
+            print("[GAGAL] Kamar penghuni tidak ditemukan pada properti tersebut.")
+            continue
 
         try:
-            jumlah_bayar = int(
-                harga_sewa.replace("Rp", "")
+            harga_sewa = int(
+                kamar_dipilih.get("harga_sewa", "")
+                .replace("Rp", "")
                 .replace(".", "")
                 .replace(",", "")
                 .replace(" ", "")
             )
 
-            if jumlah_bayar <= 0:
-                print("Harga sewa kamar tidak valid!")
-                return
+            if harga_sewa <= 0:
+                print("[GAGAL] Harga sewa kamar harus lebih dari nol.")
+                continue
 
-        except ValueError:
-            print("Format harga sewa kamar tidak valid!")
-            return
+        except (ValueError, AttributeError):
+            print("[GAGAL] Format harga sewa kamar tidak valid.")
+            continue
 
-        print("\nInformasi Tagihan")
-        print(f"Nomor Kamar : {kamar_dipilih['nomor_kamar']}")
-        print(
-            f"Harga Sewa  : Rp{jumlah_bayar:,}".replace(",", ".")
-        )
+        print("\n========== INFORMASI TAGIHAN ==========")
+        print(f"Nama Kamar  : {kamar_dipilih.get('nomor_kamar', '')}")
+        print(f"Harga Sewa  : {format_rupiah(harga_sewa)}")
 
-        # Memasukkan periode pembayaran
+        data_pembayaran = baca_pembayaran()
+
         while True:
             bulan = input(
                 "\nPeriode tagihan (contoh: Desember 2026): "
             ).strip()
 
-            if bulan:
-                break
+            if not bulan:
+                print("[GAGAL] Periode tagihan tidak boleh kosong.")
+                continue
 
-            print("Periode tagihan tidak boleh kosong!")
-
-        # Memeriksa tagihan ganda
-        data_pembayaran = baca_pembayaran()
-
-        tagihan_sama = any(
-            p["id_penghuni"].strip().upper() == id_penghuni.strip().upper()
-            and p["bulan"].strip().lower() == bulan.lower()
-            for p in data_pembayaran
-        )
-
-        if tagihan_sama:
-            print(
-                "\nTagihan sewa kos untuk periode tersebut "
-                "sudah terdaftar!"
+            tagihan_sama = any(
+                p.get("id_penghuni", "").strip().upper() == id_penghuni.upper()
+                and p.get("bulan", "").strip().lower() == bulan.lower()
+                for p in data_pembayaran
             )
 
-            lanjut = input(
-                "\nTambah tagihan lain? (y/n): "
-            ).strip().lower()
+            if tagihan_sama:
+                print("[GAGAL] Tagihan untuk periode tersebut sudah terdaftar.")
 
-            if lanjut != "y":
+                if konfirmasi("Ingin mencoba periode lain? (y/n): ") == "y":
+                    continue
+
+                bulan = None
                 break
 
-            continue
+            break
 
-        # Membuat data pembayaran
+        if bulan is None:
+            if konfirmasi("\nTambah tagihan untuk penghuni lain? (y/n): ") == "y":
+                continue
+            return
+
         pembayaran_baru = {
             "id_pembayaran": generate_id(),
             "id_penghuni": id_penghuni,
-            "nama_penghuni": penghuni_dipilih["nama"],
-            "no_kamar": penghuni_dipilih["no_kamar"],
-            "jumlah_bayar": str(jumlah_bayar),
+            "nama_penghuni": penghuni_dipilih.get("nama", ""),
+            "no_kamar": no_kamar,
+            "jumlah_bayar": str(harga_sewa),
             "bulan": bulan,
             "tanggal_bayar": "",
             "metode_pembayaran": "",
             "status": "Belum Lunas"
         }
 
-        # Konfirmasi data
         print("\n========== KONFIRMASI TAGIHAN ==========")
-        print(f"ID Pembayaran : {pembayaran_baru['id_pembayaran']}")
-        print(f"Nama Penghuni : {pembayaran_baru['nama_penghuni']}")
-        print(f"No. Kamar     : {pembayaran_baru['no_kamar']}")
-        print(
-            f"Jumlah Tagihan: Rp{jumlah_bayar:,}".replace(",", ".")
-        )
-        print(f"Periode       : {bulan}")
-        print(f"Status        : {pembayaran_baru['status']}")
+        print(f"ID Pembayaran  : {pembayaran_baru['id_pembayaran']}")
+        print(f"Nama Penghuni  : {pembayaran_baru['nama_penghuni']}")
+        print(f"No. Kamar      : {pembayaran_baru['no_kamar']}")
+        print(f"Jumlah Tagihan : {format_rupiah(harga_sewa)}")
+        print(f"Periode        : {bulan}")
+        print(f"Status         : {pembayaran_baru['status']}")
         print("========================================")
 
-        konfirmasi = input(
-            "Simpan tagihan? (y/n): "
-        ).strip().lower()
+        if konfirmasi("Simpan tagihan? (y/n): ") == "y":
+            try:
+                data_pembayaran.append(pembayaran_baru)
+                simpan_pembayaran(data_pembayaran)
+                print("\n[SUKSES] Tagihan berhasil ditambahkan!")
 
-        if konfirmasi == "y":
-            data_pembayaran.append(pembayaran_baru)
-            simpan_pembayaran(data_pembayaran)
-            print("\nTagihan berhasil ditambahkan!")
+            except (OSError, csv.Error) as error:
+                print(f"\n[GAGAL] Tagihan tidak dapat disimpan: {error}")
+
         else:
             print("\nPenambahan tagihan dibatalkan.")
 
-        lanjut = input(
-            "\nTambah tagihan lainnya? (y/n): "
-        ).strip().lower()
-
-        if lanjut != "y":
-            break
+        if konfirmasi("\nTambah tagihan lainnya? (y/n): ") == "n":
+            return
 
 
 if __name__ == "__main__":

@@ -1,115 +1,156 @@
 
+import csv
+
 from helper import baca_pembayaran, simpan_pembayaran
-from read import tampilkan_tabel_pembayaran
+from read import tampilkan_tabel_pembayaran, format_rupiah
 
 
-def verifikasi_pembayaran():
+def konfirmasi(pesan):
     while True:
-        data = baca_pembayaran()
+        jawaban = input(pesan).strip().lower()
 
-        print("\n" + "=" * 65)
-        print("                 VERIFIKASI PEMBAYARAN")
-        print("=" * 65)
+        if jawaban in ["y", "n"]:
+            return jawaban
 
-        # Mengambil pembayaran yang menunggu verifikasi
-        pembayaran_pending = [
-            p for p in data
-            if p["status"].strip().lower() == "menunggu verifikasi"
-        ]
+        print("[GAGAL] Masukkan y atau n.")
 
-        if not pembayaran_pending:
-            print("Tidak ada pembayaran yang menunggu verifikasi.")
-            print("=" * 65)
-            input("\nTekan Enter untuk kembali...")
-            return
 
-        print("\nDAFTAR PENGAJUAN PEMBAYARAN")
-        tampilkan_tabel_pembayaran(pembayaran_pending)
+def tampilkan_detail(pembayaran):
+    print("\n========== DETAIL PEMBAYARAN ==========")
+    print(f"ID Pembayaran : {pembayaran.get('id_pembayaran', '')}")
+    print(f"ID Penghuni   : {pembayaran.get('id_penghuni', '')}")
+    print(f"Nama Penghuni : {pembayaran.get('nama_penghuni', '')}")
+    print(f"No. Kamar     : {pembayaran.get('no_kamar', '')}")
+    print(
+        f"Jumlah Bayar  : "
+        f"{format_rupiah(pembayaran.get('jumlah_bayar', ''))}"
+    )
+    print(f"Periode       : {pembayaran.get('bulan', '')}")
+    print(f"Tanggal Bayar : {pembayaran.get('tanggal_bayar') or '-'}")
+    print(f"Metode Bayar  : {pembayaran.get('metode_pembayaran') or '-'}")
+    print(f"Status        : {pembayaran.get('status', '')}")
+    print("========================================")
 
+
+def pilih_pembayaran(data):
+    while True:
         id_cari = input(
             "\nMasukkan ID Pembayaran yang ingin diverifikasi "
             "(0 untuk kembali): "
-        ).strip()
+        ).strip().upper()
 
         if id_cari == "0":
-            return
+            return None
+
+        if not id_cari:
+            print("[GAGAL] ID Pembayaran tidak boleh kosong.")
+            continue
 
         pembayaran = next(
             (
-                p for p in pembayaran_pending
-                if p["id_pembayaran"].strip().lower() == id_cari.lower()
+                p for p in data
+                if p.get("id_pembayaran", "").strip().upper() == id_cari
             ),
             None
         )
 
         if pembayaran is None:
-            print("ID pembayaran tidak ditemukan dalam daftar pengajuan!")
-            input("\nTekan Enter untuk mencoba lagi...")
+            print("[GAGAL] Data pembayaran tidak ditemukan.")
             continue
 
-        print("\n========== DETAIL PENGAJUAN ==========")
-        print(f"ID Pembayaran : {pembayaran['id_pembayaran']}")
-        print(f"Nama Penghuni : {pembayaran['nama_penghuni']}")
-        print(f"No. Kamar     : {pembayaran['no_kamar']}")
-        print(f"Periode       : {pembayaran['bulan']}")
-        print(f"Jumlah Bayar  : Rp{int(pembayaran['jumlah_bayar']):,}".replace(",", "."))
-        print(f"Metode        : {pembayaran['metode_pembayaran']}")
-        print(f"Tanggal Bayar : {pembayaran['tanggal_bayar']}")
-        print(f"Status        : {pembayaran['status']}")
-        print("======================================")
+        if pembayaran.get("status", "").strip().lower() != "menunggu verifikasi":
+            print("[GAGAL] Pembayaran tersebut tidak sedang menunggu verifikasi.")
+            continue
 
-        print("\n1. Setujui Pembayaran")
+        return pembayaran
+
+
+def verifikasi_pembayaran():
+    while True:
+        print("\n========== VERIFIKASI PEMBAYARAN ==========")
+
+        data = baca_pembayaran()
+
+        data_menunggu = [
+            p for p in data
+            if p.get("status", "").strip().lower()
+            == "menunggu verifikasi"
+        ]
+
+        if not data_menunggu:
+            print("Tidak ada pembayaran yang menunggu verifikasi.")
+            return
+
+        tampilkan_tabel_pembayaran(data_menunggu)
+
+        pembayaran = pilih_pembayaran(data_menunggu)
+
+        if pembayaran is None:
+            print("Kembali ke menu pembayaran...")
+            return
+
+        tampilkan_detail(pembayaran)
+
+        print("\n========== PILIH TINDAKAN ==========")
+        print("1. Setujui Pembayaran")
         print("2. Tolak Pembayaran")
-        print("0. Batal")
+        print("0. Kembali")
+        print("====================================")
 
-        pilihan = input("Pilih tindakan: ").strip()
+        while True:
+            pilihan = input("Pilih tindakan: ").strip()
+
+            if pilihan in ["0", "1", "2"]:
+                break
+
+            print("[GAGAL] Pilihan tidak valid.")
+
+        if pilihan == "0":
+            print("Verifikasi dibatalkan.")
+            return
 
         if pilihan == "1":
-            konfirmasi = input(
-                "\nYakin ingin menyetujui pembayaran ini? (y/n): "
-            ).strip().lower()
-
-            if konfirmasi == "y":
-                pembayaran["status"] = "Lunas"
-                simpan_pembayaran(data)
-                print("\nPembayaran berhasil disetujui!")
-                print("Status pembayaran sekarang: Lunas")
-
-            elif konfirmasi == "n":
-                print("\nPersetujuan dibatalkan.")
-            else:
-                print("\nPilihan tidak valid. Tidak ada perubahan.")
-
-        elif pilihan == "2":
-            konfirmasi = input(
-                "\nYakin ingin menolak pembayaran ini? (y/n): "
-            ).strip().lower()
-
-            if konfirmasi == "y":
-                pembayaran["status"] = "Belum Lunas"
-                pembayaran["metode_pembayaran"] = ""
-                pembayaran["tanggal_bayar"] = ""
-
-                simpan_pembayaran(data)
-                print("\nPengajuan pembayaran berhasil ditolak.")
-                print("Penghuni dapat mengajukan pembayaran kembali.")
-
-            elif konfirmasi == "n":
-                print("\nPenolakan dibatalkan.")
-            else:
-                print("\nPilihan tidak valid. Tidak ada perubahan.")
-
-        elif pilihan == "0":
-            continue
+            tindakan = "menyetujui"
+            status_baru = "Lunas"
 
         else:
-            print("\nPilihan tidak valid!")
+            tindakan = "menolak"
+            status_baru = "Belum Lunas"
 
-        ulang = input(
-            "\nVerifikasi pembayaran lainnya? (y/n): "
-        ).strip().lower()
+        print("\n========== KONFIRMASI VERIFIKASI ==========")
+        print(f"ID Pembayaran : {pembayaran.get('id_pembayaran', '')}")
+        print(f"Nama Penghuni : {pembayaran.get('nama_penghuni', '')}")
+        print(f"Tindakan      : {tindakan.capitalize()}")
+        print(f"Status Baru   : {status_baru}")
+        print("==========================================")
 
-        if ulang != "y":
+        if konfirmasi("\nLanjutkan proses verifikasi? (y/n): ") == "n":
+            print("Proses verifikasi dibatalkan.")
+
+        else:
+            status_lama = pembayaran.get("status", "")
+            tanggal_lama = pembayaran.get("tanggal_bayar", "")
+            metode_lama = pembayaran.get("metode_pembayaran", "")
+
+            pembayaran["status"] = status_baru
+
+            if pilihan == "2":
+                pembayaran["tanggal_bayar"] = ""
+                pembayaran["metode_pembayaran"] = ""
+
+            try:
+                simpan_pembayaran(data)
+                print("\n[SUKSES] Verifikasi pembayaran berhasil.")
+
+            except (OSError, csv.Error) as error:
+                pembayaran["status"] = status_lama
+                pembayaran["tanggal_bayar"] = tanggal_lama
+                pembayaran["metode_pembayaran"] = metode_lama
+
+                print(f"\n[GAGAL] Perubahan tidak dapat disimpan: {error}")
+
+        if konfirmasi("\nVerifikasi pembayaran lainnya? (y/n): ") == "n":
+            print("Kembali ke menu pembayaran...")
             return
 
 

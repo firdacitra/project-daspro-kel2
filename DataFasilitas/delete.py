@@ -2,196 +2,156 @@
 import csv
 from pathlib import Path
 
-FILE_CSV = Path(__file__).resolve().parent / "fasilitas.csv"
-
-FIELDNAMES = [
-    "id_fasilitas",
-    "id_properti",
-    "nama_fasilitas",
-    "lokasi",
-    "jumlah_unit",
-    "kondisi",
-    "status"
-]
+FOLDER = Path(__file__).resolve().parent
+FILE_CSV = FOLDER / "fasilitas.csv"
+FILE_PROPERTI = FOLDER.parent / "DataProperti" / "properti.csv"
+FILE_KAMAR = FOLDER.parent / "DataKamar" / "kamar.csv"
 
 
-def tampilkan_tabel_fasilitas(data):
-    judul = [
-        "ID Fasilitas",
-        "ID Properti",
-        "Nama Fasilitas",
-        "Lokasi",
-        "Jumlah Unit",
-        "Kondisi",
-        "Status"
+def baca_csv(file_path):
+    if not file_path.exists():
+        return []
+
+    with open(file_path, "r", newline="", encoding="utf-8") as file:
+        return list(csv.DictReader(file))
+
+
+def baca_fasilitas():
+    return baca_csv(FILE_CSV)
+
+
+def simpan_fasilitas(data):
+    fieldnames = [
+        "id_fasilitas",
+        "id_properti",
+        "id_kamar",
+        "nama_fasilitas",
+        "lokasi",
+        "jumlah_unit",
+        "kondisi",
+        "status"
     ]
 
-    baris = []
+    with open(FILE_CSV, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(data)
 
-    for fasilitas in data:
-        baris.append([
-            fasilitas["id_fasilitas"],
-            fasilitas["id_properti"],
-            fasilitas["nama_fasilitas"],
-            fasilitas["lokasi"],
-            fasilitas["jumlah_unit"],
-            fasilitas["kondisi"],
-            fasilitas["status"]
-        ])
 
-    lebar = [len(teks) for teks in judul]
+def nama_properti(id_properti):
+    for properti in baca_csv(FILE_PROPERTI):
+        if properti["id_properti"] == id_properti:
+            return properti["nama_kos"]
 
-    for isi_baris in baris:
-        for i in range(len(judul)):
-            lebar[i] = max(lebar[i], len(str(isi_baris[i])))
+    return "Tidak ditemukan"
 
-    print()
-    print(" | ".join(
-        judul[i].ljust(lebar[i])
-        for i in range(len(judul))
-    ))
 
-    print("-+-".join("-" * lebar[i] for i in range(len(judul))))
+def nomor_kamar(id_kamar):
+    for kamar in baca_csv(FILE_KAMAR):
+        if kamar["id_kamar"] == id_kamar:
+            return kamar["nomor_kamar"]
 
-    for isi_baris in baris:
-        print(" | ".join(
-            str(isi_baris[i]).ljust(lebar[i])
-            for i in range(len(judul))
-        ))
+    return "Tidak ditemukan"
+
+
+def tampilkan_tabel(data):
+    if not data:
+        print("\nBelum ada data fasilitas.")
+        return
+
+    print("\n" + "=" * 110)
+    print("                         DATA FASILITAS KOS")
+    print("=" * 110)
+
+    print(
+        f"{'ID':<8}"
+        f"{'Properti':<23}"
+        f"{'Kamar':<10}"
+        f"{'Fasilitas':<22}"
+        f"{'Jumlah':<10}"
+        f"{'Kondisi':<20}"
+        f"{'Status'}"
+    )
+
+    print("-" * 110)
+
+    for item in data:
+        print(
+            f"{item['id_fasilitas']:<8}"
+            f"{nama_properti(item['id_properti']):<23}"
+            f"{nomor_kamar(item['id_kamar']):<10}"
+            f"{item['nama_fasilitas']:<22}"
+            f"{item['jumlah_unit']:<10}"
+            f"{item['kondisi']:<20}"
+            f"{item['status']}"
+        )
+
+    print("=" * 110)
 
 
 def hapus_fasilitas():
     while True:
-        print("\n========== HAPUS DATA FASILITAS ==========")
+        data = baca_fasilitas()
 
-        if not FILE_CSV.exists():
-            print("Belum ada data fasilitas.")
-            return
-
-        with open(
-            FILE_CSV, "r", newline="", encoding="utf-8-sig"
-        ) as file:
-            data = list(csv.DictReader(file))
+        print("\n" + "=" * 50)
+        print("             HAPUS DATA FASILITAS")
+        print("=" * 50)
 
         if not data:
             print("Belum ada data fasilitas.")
             return
 
-        # Tampilkan tabel fasilitas
-        tampilkan_tabel_fasilitas(data)
+        tampilkan_tabel(data)
 
-        # Cari berdasarkan ID atau nama
-        cari = input(
-            "\nMasukkan ID atau nama fasilitas (Enter untuk kembali): "
-        ).strip()
+        id_fasilitas = input(
+            "\nMasukkan ID fasilitas yang ingin dihapus (0 untuk batal): "
+        ).strip().upper()
 
-        if not cari:
-            print("Kembali ke menu fasilitas...")
+        if id_fasilitas == "0":
+            print("Penghapusan dibatalkan.")
             return
 
-        hasil = [
-            f for f in data
-            if f["id_fasilitas"].lower() == cari.lower()
-            or cari.lower() in f["nama_fasilitas"].lower()
-        ]
+        fasilitas = None
 
-        if not hasil:
-            print("\nData fasilitas tidak ditemukan!")
-
-        else:
-            # Jika hasil pencarian lebih dari satu
-            if len(hasil) > 1:
-                print("\nDitemukan beberapa fasilitas:")
-                tampilkan_tabel_fasilitas(hasil)
-
-                id_fasilitas = input(
-                    "\nMasukkan ID fasilitas yang ingin dihapus: "
-                ).strip().upper()
-
-                fasilitas = next(
-                    (
-                        f for f in hasil
-                        if f["id_fasilitas"].upper() == id_fasilitas
-                    ),
-                    None
-                )
-
-                if fasilitas is None:
-                    print("ID fasilitas tidak sesuai dengan hasil pencarian!")
-                    continue
-
-            else:
-                fasilitas = hasil[0]
-
-            # Tampilkan detail fasilitas
-            print("\n========== DETAIL FASILITAS ==========")
-            print(f"ID Fasilitas   : {fasilitas['id_fasilitas']}")
-            print(f"ID Properti    : {fasilitas['id_properti']}")
-            print(f"Nama Fasilitas : {fasilitas['nama_fasilitas']}")
-            print(f"Lokasi         : {fasilitas['lokasi']}")
-            print(f"Jumlah Unit    : {fasilitas['jumlah_unit']}")
-            print(f"Kondisi        : {fasilitas['kondisi']}")
-            print(f"Status         : {fasilitas['status']}")
-
-            print("\nPERINGATAN: Data yang dihapus tidak dapat dikembalikan!")
-
-            # Konfirmasi pertama
-            while True:
-                konfirmasi = input(
-                    "\nApakah kamu yakin ingin menghapus fasilitas ini? (y/n): "
-                ).strip().lower()
-
-                if konfirmasi in ["y", "n"]:
-                    break
-
-                print("Pilihan tidak valid! Masukkan y atau n.")
-
-            if konfirmasi == "y":
-                # Konfirmasi kedua
-                while True:
-                    konfirmasi_ulang = input(
-                        "Konfirmasi sekali lagi? (y/n): "
-                    ).strip().lower()
-
-                    if konfirmasi_ulang in ["y", "n"]:
-                        break
-
-                    print("Pilihan tidak valid! Masukkan y atau n.")
-
-                if konfirmasi_ulang == "y":
-                    data.remove(fasilitas)
-
-                    with open(
-                        FILE_CSV, "w", newline="", encoding="utf-8"
-                    ) as file:
-                        writer = csv.DictWriter(
-                            file,
-                            fieldnames=FIELDNAMES
-                        )
-                        writer.writeheader()
-                        writer.writerows(data)
-
-                    print("\nData fasilitas berhasil dihapus!")
-
-                else:
-                    print("\nPenghapusan dibatalkan.")
-
-            else:
-                print("\nPenghapusan dibatalkan.")
-
-        # Perulangan hapus fasilitas
-        while True:
-            ulang = input(
-                "\nApakah ingin menghapus fasilitas lain? (y/n): "
-            ).strip().lower()
-
-            if ulang in ["y", "n"]:
+        for item in data:
+            if item["id_fasilitas"].upper() == id_fasilitas:
+                fasilitas = item
                 break
 
-            print("Pilihan tidak valid! Masukkan y atau n.")
+        if fasilitas is None:
+            print("ID fasilitas tidak ditemukan.")
+            continue
 
-        if ulang == "n":
-            print("\nKembali ke menu fasilitas...")
+        print("\nDETAIL FASILITAS YANG AKAN DIHAPUS")
+        print("-" * 45)
+        print(f"ID Fasilitas : {fasilitas['id_fasilitas']}")
+        print(f"Properti     : {nama_properti(fasilitas['id_properti'])}")
+        print(f"Nomor Kamar  : {nomor_kamar(fasilitas['id_kamar'])}")
+        print(f"Nama         : {fasilitas['nama_fasilitas']}")
+        print(f"Jumlah       : {fasilitas['jumlah_unit']}")
+        print(f"Kondisi      : {fasilitas['kondisi']}")
+        print(f"Status       : {fasilitas['status']}")
+
+        konfirmasi = input(
+            "\nYakin ingin menghapus fasilitas ini? (y/n): "
+        ).strip().lower()
+
+        if konfirmasi != "y":
+            print("Penghapusan dibatalkan.")
+        else:
+            data_baru = [
+                item for item in data
+                if item["id_fasilitas"] != fasilitas["id_fasilitas"]
+            ]
+
+            simpan_fasilitas(data_baru)
+            print("Fasilitas berhasil dihapus.")
+
+        ulang = input(
+            "\nHapus fasilitas lainnya? (y/n): "
+        ).strip().lower()
+
+        if ulang != "y":
             break
 
 

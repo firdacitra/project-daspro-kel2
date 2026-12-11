@@ -1,8 +1,23 @@
+
+# PROFIL PENGHUNI
+
 from ProfilPenghuni.helper import (
     baca_penghuni,
     simpan_penghuni,
     cari_penghuni
 )
+
+
+def konfirmasi(pesan):
+    while True:
+        jawaban = input(pesan).strip().lower()
+
+        if jawaban == "y":
+            return True
+        elif jawaban == "n":
+            return False
+        else:
+            print("[GAGAL] Masukkan y atau n.")
 
 
 def tampilkan_profil(id_penghuni):
@@ -17,92 +32,100 @@ def tampilkan_profil(id_penghuni):
         print("=" * 55)
         return
 
-    print(f"ID Penghuni       : {penghuni['id_penghuni']}")
-    print(f"Nama Lengkap      : {penghuni['nama']}")
-    print(f"Nomor HP          : {penghuni['no_hp']}")
-    print(f"Nomor KTP         : {penghuni['ktp']}")
-    print(f"Jenis Kelamin     : {penghuni['jenis_kelamin']}")
-    print(f"Alamat Asal       : {penghuni['alamat_asal']}")
-    print(f"Nomor Kamar       : {penghuni['no_kamar']}")
-    print(f"Tanggal Masuk     : {penghuni['tanggal_masuk']}")
-    print(f"Tanggal Keluar    : {penghuni['tanggal_keluar'] or '-'}")
-    print(f"Status            : {penghuni['status']}")
-
+    print(f"ID Penghuni       : {penghuni.get('id_penghuni', '-')}")
+    print(f"Nama Lengkap      : {penghuni.get('nama', '-')}")
+    print(f"Nomor HP          : {penghuni.get('no_hp', '-')}")
+    print(f"Nomor KTP         : {penghuni.get('ktp', '-')}")
+    print(f"Jenis Kelamin     : {penghuni.get('jenis_kelamin', '-')}")
+    print(f"Alamat Asal       : {penghuni.get('alamat_asal', '-')}")
+    print(f"ID Properti       : {penghuni.get('id_properti', '-')}")
+    print(f"Nomor Kamar       : {penghuni.get('no_kamar', '-')}")
+    print(f"Tanggal Masuk     : {penghuni.get('tanggal_masuk', '-')}")
+    print(f"Tanggal Keluar    : {penghuni.get('tanggal_keluar') or '-'}")
+    print(f"Status            : {penghuni.get('status', '-')}")
     print("=" * 55)
 
 
 def ubah_nomor_hp(id_penghuni):
     data = baca_penghuni()
 
-    for penghuni in data:
-        if penghuni["id_penghuni"].strip().lower() == id_penghuni.strip().lower():
+    penghuni = next(
+        (
+            p for p in data
+            if p.get("id_penghuni", "").strip().lower()
+            == str(id_penghuni).strip().lower()
+        ),
+        None
+    )
 
-            print("\n========== UBAH NOMOR HP ==========")
-            print(f"Nomor HP saat ini : {penghuni['no_hp']}")
+    if penghuni is None:
+        print("[GAGAL] Data penghuni tidak ditemukan.")
+        return
 
-            while True:
-                no_hp = input("Nomor HP baru     : ").strip()
+    print("\n========== UBAH NOMOR HP ==========")
+    print(f"Nomor HP saat ini : {penghuni.get('no_hp', '-')}")
 
-                if not no_hp:
-                    print("Nomor HP tidak boleh kosong!")
-                elif not no_hp.isdigit():
-                    print("Nomor HP hanya boleh berisi angka!")
-                elif len(no_hp) < 10 or len(no_hp) > 15:
-                    print("Nomor HP harus terdiri dari 10-15 angka!")
-                else:
-                    break
+    while True:
+        no_hp = input("Nomor HP baru     : ").strip()
 
-            konfirmasi = input(
-                "Simpan perubahan nomor HP? (y/n): "
-            ).strip().lower()
-
-            if konfirmasi == "y":
-                penghuni["no_hp"] = no_hp
-
-                if simpan_penghuni(data):
-                    print("Nomor HP berhasil diperbarui!")
-
-            else:
-                print("Perubahan dibatalkan.")
-
+        if not no_hp:
+            print("[GAGAL] Nomor HP tidak boleh kosong.")
+        elif not no_hp.isdigit():
+            print("[GAGAL] Nomor HP hanya boleh berisi angka.")
+        elif not 11 <= len(no_hp) <= 13:
+            print("[GAGAL] Nomor HP harus terdiri dari 11–13 digit.")
+        elif no_hp == penghuni.get("no_hp", ""):
+            print("[INFO] Nomor HP sama dengan data sebelumnya.")
             return
+        else:
+            break
 
-    print("Data penghuni tidak ditemukan.")
+    if konfirmasi("Simpan perubahan nomor HP? (y/n): "):
+        penghuni["no_hp"] = no_hp
+
+        if simpan_penghuni(data):
+            print("[SUKSES] Nomor HP berhasil diperbarui.")
+    else:
+        print("Perubahan nomor HP dibatalkan.")
 
 
 def ubah_alamat(id_penghuni):
     data = baca_penghuni()
 
-    for penghuni in data:
-        if penghuni["id_penghuni"].strip().lower() == id_penghuni.strip().lower():
+    penghuni = next(
+        (
+            p for p in data
+            if p.get("id_penghuni", "").strip().lower()
+            == str(id_penghuni).strip().lower()
+        ),
+        None
+    )
 
-            print("\n========== UBAH ALAMAT ASAL ==========")
-            print(f"Alamat saat ini : {penghuni['alamat_asal']}")
+    if penghuni is None:
+        print("[GAGAL] Data penghuni tidak ditemukan.")
+        return
 
-            while True:
-                alamat = input("Alamat baru     : ").strip()
+    print("\n========== UBAH ALAMAT ASAL ==========")
+    print(f"Alamat saat ini : {penghuni.get('alamat_asal', '-')}")
 
-                if not alamat:
-                    print("Alamat tidak boleh kosong!")
-                else:
-                    break
+    while True:
+        alamat = input("Alamat baru     : ").strip()
 
-            konfirmasi = input(
-                "Simpan perubahan alamat? (y/n): "
-            ).strip().lower()
-
-            if konfirmasi == "y":
-                penghuni["alamat_asal"] = alamat
-
-                if simpan_penghuni(data):
-                    print("Alamat berhasil diperbarui!")
-
-            else:
-                print("Perubahan dibatalkan.")
-
+        if not alamat:
+            print("[GAGAL] Alamat tidak boleh kosong.")
+        elif alamat == penghuni.get("alamat_asal", ""):
+            print("[INFO] Alamat sama dengan data sebelumnya.")
             return
+        else:
+            break
 
-    print("Data penghuni tidak ditemukan.")
+    if konfirmasi("Simpan perubahan alamat? (y/n): "):
+        penghuni["alamat_asal"] = alamat
+
+        if simpan_penghuni(data):
+            print("[SUKSES] Alamat berhasil diperbarui.")
+    else:
+        print("Perubahan alamat dibatalkan.")
 
 
 def menu_profil(id_penghuni):
@@ -113,12 +136,12 @@ def menu_profil(id_penghuni):
             print("\nData penghuni tidak ditemukan!")
             return
 
-        if penghuni["status"].strip().lower() != "aktif":
+        if penghuni.get("status", "").strip().lower() != "aktif":
             print("\nAkun penghuni tidak aktif!")
             return
 
         print("\n" + "=" * 45)
-        print("             MENU PROFIL")
+        print("                 MENU PROFIL")
         print("=" * 45)
         print("1. Lihat Profil")
         print("2. Ubah Nomor HP")
@@ -144,7 +167,7 @@ def menu_profil(id_penghuni):
             return
 
         else:
-            print("Pilihan tidak valid!")
+            print("[GAGAL] Pilihan menu tidak valid.")
             input("\nTekan Enter untuk mencoba lagi...")
 
 

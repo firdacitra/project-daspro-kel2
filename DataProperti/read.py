@@ -8,7 +8,7 @@ FILE_CSV = Path(__file__).resolve().parent / "properti.csv"
 def tampilkan_properti():
     print("\n========== DAFTAR PROPERTI ==========")
 
-    if not FILE_CSV.exists():
+    if not FILE_CSV.exists() or FILE_CSV.stat().st_size == 0:
         print("Belum ada data properti.")
         return
 
@@ -32,22 +32,20 @@ def tampilkan_properti():
 
     for properti in data:
         baris.append([
-            properti["id_properti"],
-            properti["nama_kos"],
-            properti["alamat"],
-            properti["telepon_pemilik"],
-            properti["jumlah_lantai"],
-            properti["deskripsi"]
+            properti.get("id_properti", ""),
+            properti.get("nama_kos", ""),
+            properti.get("alamat", ""),
+            properti.get("telepon_pemilik", ""),
+            properti.get("jumlah_lantai", ""),
+            properti.get("deskripsi", "")
         ])
 
-    # Menentukan lebar kolom berdasarkan teks terpanjang
     lebar = [len(teks) for teks in judul]
 
     for isi_baris in baris:
         for i in range(len(judul)):
             lebar[i] = max(lebar[i], len(str(isi_baris[i])))
 
-    # Menampilkan tabel
     print()
     print(" | ".join(
         judul[i].ljust(lebar[i])

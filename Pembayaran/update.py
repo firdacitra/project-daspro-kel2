@@ -1,16 +1,109 @@
 
-from datetime import datetime
+import csv
 
-from Pembayaran import pembayaran
 from helper import baca_pembayaran, simpan_pembayaran
-from read import tampilkan_tabel_pembayaran
+from read import tampilkan_tabel_pembayaran, format_rupiah
+
+
+def konfirmasi(pesan):
+    while True:
+        jawaban = input(pesan).strip().lower()
+
+        if jawaban in ["y", "n"]:
+            return jawaban
+
+        print("[GAGAL] Masukkan y atau n.")
+
+
+def pilih_pembayaran(data):
+    while True:
+        cari = input(
+            "\nMasukkan ID Pembayaran atau Nama Penghuni "
+            "(0 untuk kembali): "
+        ).strip()
+
+        if cari == "0":
+            return None
+
+        if not cari:
+            print("[GAGAL] ID atau nama tidak boleh kosong.")
+            continue
+
+        hasil_cari = [
+            p for p in data
+            if (
+                cari.lower()
+                == p.get("id_pembayaran", "").strip().lower()
+                or cari.lower()
+                in p.get("nama_penghuni", "").strip().lower()
+            )
+        ]
+
+        if not hasil_cari:
+            print("[GAGAL] Data pembayaran tidak ditemukan.")
+            continue
+
+        if len(hasil_cari) == 1:
+            return hasil_cari[0]
+
+        print("\nDitemukan beberapa pembayaran:")
+        tampilkan_tabel_pembayaran(hasil_cari)
+
+        while True:
+            id_pilihan = input(
+                "\nMasukkan ID Pembayaran yang ingin diubah "
+                "(0 untuk kembali): "
+            ).strip().upper()
+
+            if id_pilihan == "0":
+                break
+
+            pembayaran = next(
+                (
+                    p for p in hasil_cari
+                    if p.get("id_pembayaran", "").strip().upper()
+                    == id_pilihan
+                ),
+                None
+            )
+
+            if pembayaran:
+                return pembayaran
+
+            print("[GAGAL] ID tidak sesuai dengan hasil pencarian.")
+
+
+def tampilkan_detail(pembayaran):
+    print("\n========== DETAIL PEMBAYARAN ==========")
+    print(f"ID Pembayaran : {pembayaran.get('id_pembayaran', '')}")
+    print(f"Nama Penghuni : {pembayaran.get('nama_penghuni', '')}")
+    print(f"No. Kamar     : {pembayaran.get('no_kamar', '')}")
+    print(
+        f"Jumlah Tagihan: "
+        f"{format_rupiah(pembayaran.get('jumlah_bayar', ''))}"
+    )
+    print(f"Periode       : {pembayaran.get('bulan', '')}")
+    print(f"Metode        : {pembayaran.get('metode_pembayaran') or '-'}")
+    print(f"Tanggal Bayar : {pembayaran.get('tanggal_bayar') or '-'}")
+    print(f"Status        : {pembayaran.get('status', '')}")
+    print("=======================================")
+
+
+def periode_sudah_digunakan(data, pembayaran, periode_baru):
+    return any(
+        p.get("id_pembayaran", "") != pembayaran.get("id_pembayaran", "")
+        and p.get("id_penghuni", "").strip().upper()
+        == pembayaran.get("id_penghuni", "").strip().upper()
+        and p.get("bulan", "").strip().lower() == periode_baru.lower()
+        for p in data
+    )
 
 
 def ubah_pembayaran():
     while True:
-        data = baca_pembayaran()
-
         print("\n========== UBAH DATA PEMBAYARAN ==========")
+
+        data = baca_pembayaran()
 
         if not data:
             print("Belum ada data pembayaran.")
@@ -18,148 +111,71 @@ def ubah_pembayaran():
 
         tampilkan_tabel_pembayaran(data)
 
-        # Mencari pembayaran berdasarkan ID atau nama penghuni
+        pembayaran = pilih_pembayaran(data)
+
+        if pembayaran is None:
+            print("Kembali ke menu pembayaran...")
+            return
+
+        tampilkan_detail(pembayaran)
+
+        print("\nKosongkan input jika tidak ingin mengubah periode.")
+        print("Status, metode, dan tanggal pembayaran tidak dapat diubah di sini.")
+
         while True:
-            cari = input(
-                "\nMasukkan ID Pembayaran atau Nama Penghuni: "
+            periode_lama = pembayaran.get("bulan", "")
+
+            periode_baru = input(
+                f"\nPeriode tagihan [{periode_lama}]: "
             ).strip()
 
-            if not cari:
-                print("ID atau nama penghuni tidak boleh kosong!")
-                continue
+            if not periode_baru:
+                periode_baru = periode_lama
+                break
 
-            hasil_cari = [
-                p for p in data
-                if (
-                    cari.lower() == p["id_pembayaran"].strip().lower()
-                    or cari.lower() in p["nama_penghuni"].strip().lower()
+            if periode_sudah_digunakan(
+                data,
+                pembayaran,
+                periode_baru
+            ):
+                print(
+                    "[GAGAL] Tagihan untuk penghuni dan periode tersebut "
+                    "sudah terdaftar."
                 )
-            ]
-
-            if not hasil_cari:
-                print("Data pembayaran tidak ditemukan!")
-                break
-
-            if len(hasil_cari) == 1:
-                pembayaran = hasil_cari[0]
-                break
-
-            print("\nDitemukan beberapa pembayaran:")
-            tampilkan_tabel_pembayaran(hasil_cari)
-
-            id_pilihan = input(
-                "\nMasukkan ID Pembayaran yang ingin diubah: "
-            ).strip().upper()
-
-            pembayaran = next(
-                (
-                    p for p in hasil_cari
-                    if p["id_pembayaran"].strip().upper() == id_pilihan
-                ),
-                None
-            )
-
-            if pembayaran:
-                break
-
-            print("ID pembayaran tidak sesuai dengan hasil pencarian!")
-        else:
-            break
-
-        if not hasil_cari:
-            ulang = input(
-                "\nIngin mencari data lain? (y/n): "
-            ).strip().lower()
-
-            if ulang == "y":
                 continue
+
             break
 
-        perubahan = pembayaran.copy()
+        if periode_baru == periode_lama:
+            print("\nTidak ada perubahan periode.")
 
-        print("\n========== DETAIL PEMBAYARAN ==========")
-        print(f"ID Pembayaran : {pembayaran['id_pembayaran']}")
-        print(f"Nama Penghuni : {pembayaran['nama_penghuni']}")
-        print(f"No. Kamar     : {pembayaran['no_kamar']}")
-        print(
-            f"Jumlah Tagihan: Rp{int(pembayaran['jumlah_bayar']):,}"
-            .replace(",", ".")
-        )
-        print(f"Periode       : {pembayaran['bulan']}")
-        print(f"Metode        : {pembayaran['metode_pembayaran'] or '-'}")
-        print(f"Tanggal Bayar : {pembayaran['tanggal_bayar'] or '-'}")
-        print(f"Status        : {pembayaran['status']}")
-        print("=======================================")
-
-        print("\nKosongkan input jika tidak ingin mengubah data.")
-
-        # Mengubah periode tagihan
-        while True:
-            bulan = input(
-                f"\nPeriode tagihan [{pembayaran['bulan']}]: "
-            ).strip()
-
-            if not bulan:
-                break
-
-            perubahan["bulan"] = bulan
-            break
-
-        # Memeriksa tagihan ganda
-        tagihan_sama = any(
-            p["id_pembayaran"] != pembayaran["id_pembayaran"]
-            and p["id_penghuni"].strip().upper()
-                == pembayaran["id_penghuni"].strip().upper()
-            and p["bulan"].strip().lower()
-                == perubahan["bulan"].strip().lower()
-            for p in data
-        )
-
-        if tagihan_sama:
-            print(
-                "\nTagihan untuk penghuni dan periode tersebut "
-                "sudah terdaftar!"
-            )
-            continue
-
-        # Mengubah status pembayaran
-        # Status tidak bisa diubah melalui menu ubah pembayaran
-        perubahan["status"] = pembayaran["status"]
-        perubahan["metode_pembayaran"] = pembayaran["metode_pembayaran"]
-        perubahan["tanggal_bayar"] = pembayaran["tanggal_bayar"]
-
-        # Menampilkan perubahan
-        print("\n========== KONFIRMASI PERUBAHAN ==========")
-        print(f"ID Pembayaran : {perubahan['id_pembayaran']}")
-        print(f"Nama Penghuni : {perubahan['nama_penghuni']}")
-        print(f"No. Kamar     : {perubahan['no_kamar']}")
-        print(
-            f"Jumlah Tagihan: Rp{int(perubahan['jumlah_bayar']):,}"
-            .replace(",", ".")
-        )
-        print(f"Periode       : {perubahan['bulan']}")
-        print(f"Metode        : {perubahan['metode_pembayaran'] or '-'}")
-        print(f"Tanggal Bayar : {perubahan['tanggal_bayar'] or '-'}")
-        print(f"Status        : {perubahan['status']}")
-        print("==========================================")
-
-        konfirmasi = input(
-            "Simpan perubahan? (y/n): "
-        ).strip().lower()
-
-        if konfirmasi == "y":
-            pembayaran.update(perubahan)
-            simpan_pembayaran(data)
-            print("\nData pembayaran berhasil diperbarui!")
         else:
-            print("\nPerubahan dibatalkan.")
+            print("\n========== RINGKASAN PERUBAHAN ==========")
+            print(f"ID Pembayaran : {pembayaran.get('id_pembayaran', '')}")
+            print(f"Nama Penghuni : {pembayaran.get('nama_penghuni', '')}")
+            print(f"Periode Lama  : {periode_lama}")
+            print(f"Periode Baru  : {periode_baru}")
+            print(f"Status        : {pembayaran.get('status', '')}")
+            print("=========================================")
 
-        ulang = input(
-            "\nUbah pembayaran lainnya? (y/n): "
-        ).strip().lower()
+            if konfirmasi("\nSimpan perubahan? (y/n): ") == "y":
+                periode_sebelumnya = pembayaran.get("bulan", "")
+                pembayaran["bulan"] = periode_baru
 
-        if ulang != "y":
-            break
+                try:
+                    simpan_pembayaran(data)
+                    print("\n[SUKSES] Periode tagihan berhasil diperbarui.")
+
+                except (OSError, csv.Error) as error:
+                    pembayaran["bulan"] = periode_sebelumnya
+                    print(f"\n[GAGAL] Perubahan tidak dapat disimpan: {error}")
+
+            else:
+                print("\nPerubahan dibatalkan.")
+
+        if konfirmasi("\nUbah pembayaran lainnya? (y/n): ") == "n":
+            print("Kembali ke menu pembayaran...")
+            return
 
 
 if __name__ == "__main__":

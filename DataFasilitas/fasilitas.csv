@@ -1,1 +1,11 @@
-id_fasilitas,id_properti,nama_fasilitas,lokasi,jumlah_unit,kondisi,status
+id_fasilitas,id_properti,id_kamar,nama_fasilitas,lokasi,jumlah_unit,kondisi,status
+F001,P001,2,Kasur,Kamar,1,Baik,Aktif
+F002,P001,2,Meja,Kamar,1,Baik,Aktif
+F003,P001,2,Kursi,Kamar,1,Baik,Aktif
+F004,P002,1,Meja,Kamar,1,Baik,Aktif
+F005,P002,1,Kursi,Kamar,1,Perlu Diganti,Aktif
+F006,P002,1,TV,Kamar,1,Rusak Ringan,Aktif
+F007,P002,3,Kasur,Kamar,1,Baik,Aktif
+F008,P002,3,Meja,Kamar,1,Baik,Aktif
+F009,P002,3,Kursi,Kamar,1,Baik,Aktif
+F010,P001,2,Lemari,Kamar 1,1,Baik,Aktif

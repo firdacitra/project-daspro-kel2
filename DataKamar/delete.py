@@ -5,17 +5,22 @@ from pathlib import Path
 from kamar_data import baca_kamar, simpan_kamar
 from read import tampilkan_tabel, format_rupiah
 
-
 FOLDER = Path(__file__).resolve().parent
-FILE_PROPERTI = FOLDER.parent / "DataProperti" / "properti.csv"
+PROJECT_DIR = FOLDER.parent
+FILE_PROPERTI = PROJECT_DIR / "DataProperti" / "properti.csv"
+FILE_PENGHUNI = PROJECT_DIR / "DataPenghuni" / "data_penghuni.csv"
+
+
+def baca_csv(file_path):
+    if not file_path.exists():
+        return []
+
+    with open(file_path, "r", newline="", encoding="utf-8-sig") as file:
+        return list(csv.DictReader(file))
 
 
 def baca_properti():
-    if not FILE_PROPERTI.exists():
-        return []
-
-    with open(FILE_PROPERTI, "r", newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
+    return baca_csv(FILE_PROPERTI)
 
 
 def tampilkan_daftar_properti(data_properti):
@@ -29,8 +34,8 @@ def tampilkan_daftar_properti(data_properti):
 
     for properti in data_properti:
         print(
-            f"{properti['id_properti']:<15} | "
-            f"{properti['nama_kos']:<25}"
+            f"{properti.get('id_properti', ''):<15} | "
+            f"{properti.get('nama_kos', ''):<25}"
         )
 
 
@@ -48,13 +53,13 @@ def pilih_properti():
             "\nMasukkan ID properti (Enter untuk kembali): "
         ).strip()
 
-        if id_properti == "":
+        if not id_properti:
             return None
 
         properti = next(
             (
                 p for p in data_properti
-                if p["id_properti"].strip().lower() == id_properti.lower()
+                if p.get("id_properti", "").strip().lower() == id_properti.lower()
             ),
             None
         )
@@ -62,11 +67,65 @@ def pilih_properti():
         if properti:
             return properti
 
-        print("[GAGAL] ID properti tidak ditemukan.")
+        print("[GAGAL] ID properti tidak ditemukan. Silakan masukkan ulang.")
+
+
+def cek_penghuni_kamar(id_properti, nomor_kamar):
+    if not FILE_PENGHUNI.exists():
+        return False, ""
+
+    try:
+        with open(
+            FILE_PENGHUNI, "r", newline="", encoding="utf-8-sig"
+        ) as file:
+            reader = csv.DictReader(file)
+
+            kolom = reader.fieldnames or []
+
+            if "id_properti" not in kolom or "no_kamar" not in kolom:
+                return True, (
+                    "Kolom id_properti atau no_kamar tidak ditemukan "
+                    "di data penghuni. Periksa struktur CSV terlebih dahulu."
+                )
+
+            for penghuni in reader:
+                id_penghuni = penghuni.get("id_properti", "").strip().upper()
+                kamar_penghuni = penghuni.get("no_kamar", "").strip().lower()
+                status = penghuni.get("status", "Aktif").strip().lower()
+
+                if (
+                    id_penghuni == id_properti.strip().upper()
+                    and kamar_penghuni == nomor_kamar.strip().lower()
+                    and status == "aktif"
+                ):
+                    return True, (
+                        f"Kamar masih digunakan penghuni "
+                        f"{penghuni.get('nama', 'Tidak diketahui')}."
+                    )
+
+    except (OSError, csv.Error) as error:
+        return True, f"Gagal membaca data penghuni: {error}"
+
+    return False, ""
 
 
 def kamar_masih_dihuni(kamar):
-    return kamar["status_ketersediaan"].strip().lower() == "terisi"
+    status = kamar.get("status_ketersediaan", "").strip().lower()
+
+    if status == "terisi":
+        return True, "Status kamar masih Terisi."
+
+    if status != "tersedia":
+        return True, (
+            "Status kamar tidak valid. Pastikan statusnya Tersedia atau Terisi."
+        )
+
+    ada_penghuni, pesan = cek_penghuni_kamar(
+        kamar.get("id_properti", ""),
+        kamar.get("nomor_kamar", "")
+    )
+
+    return ada_penghuni, pesan
 
 
 def hapus_kamar_properti(properti):
@@ -75,7 +134,6 @@ def hapus_kamar_properti(properti):
     while True:
         semua_kamar = baca_kamar()
 
-        # Hanya mengambil kamar dari properti yang dipilih
         daftar_kamar = [
             kamar for kamar in semua_kamar
             if kamar.get("id_properti", "").strip().lower()
@@ -96,30 +154,27 @@ def hapus_kamar_properti(properti):
             "\nNomor kamar yang dihapus (Enter untuk kembali): "
         ).strip()
 
-        if nomor_dicari == "":
-            print("Kembali ke menu kamar.")
+        if not nomor_dicari:
             return
 
-        # Cari kamar hanya dalam properti yang dipilih
         kamar = next(
             (
                 k for k in daftar_kamar
-                if k["nomor_kamar"].strip().lower()
-                == nomor_dicari.strip().lower()
+                if k.get("nomor_kamar", "").strip().lower()
+                == nomor_dicari.lower()
             ),
             None
         )
 
         if kamar is None:
-            print(f"[GAGAL] Kamar {nomor_dicari} tidak ditemukan.")
+            print("[GAGAL] Kamar tidak ditemukan. Silakan masukkan ulang.")
             continue
 
-        # Kamar yang masih dihuni tidak boleh dihapus
-        if kamar_masih_dihuni(kamar):
-            print(
-                f"[GAGAL] Kamar {kamar['nomor_kamar']} "
-                "masih terisi, tidak bisa dihapus."
-            )
+        masih_dihuni, alasan = kamar_masih_dihuni(kamar)
+
+        if masih_dihuni:
+            print("\n[GAGAL] Kamar tidak dapat dihapus.")
+            print(f"Alasan: {alasan}")
             continue
 
         print("\n========== DETAIL KAMAR ==========")
@@ -138,24 +193,25 @@ def hapus_kamar_properti(properti):
             if setuju in ("y", "n"):
                 break
 
-            print("[GAGAL] Ketik y atau n saja.")
+            print("[GAGAL] Masukkan y atau n.")
 
         if setuju == "y":
-            # Hapus berdasarkan ID kamar agar data properti lain tetap aman
             semua_kamar = [
                 k for k in semua_kamar
-                if k["id_kamar"] != kamar["id_kamar"]
+                if k.get("id_kamar") != kamar.get("id_kamar")
             ]
 
-            simpan_kamar(semua_kamar)
-
-            print(
-                f"[SUKSES] Kamar {kamar['nomor_kamar']} "
-                "berhasil dihapus."
-            )
+            try:
+                simpan_kamar(semua_kamar)
+                print(
+                    f"\n[SUKSES] Kamar {kamar['nomor_kamar']} "
+                    "berhasil dihapus."
+                )
+            except (OSError, csv.Error) as error:
+                print(f"\n[GAGAL] Data kamar tidak berhasil dihapus: {error}")
 
         else:
-            print("Penghapusan dibatalkan.")
+            print("\nPenghapusan dibatalkan.")
 
         while True:
             lagi = input(
@@ -165,10 +221,9 @@ def hapus_kamar_properti(properti):
             if lagi in ("y", "n"):
                 break
 
-            print("[GAGAL] Ketik y atau n saja.")
+            print("[GAGAL] Masukkan y atau n.")
 
         if lagi == "n":
-            print("Selesai menghapus kamar.")
             return
 
 
@@ -189,7 +244,7 @@ def hapus_kamar():
             if pilihan in ("y", "n"):
                 break
 
-            print("[GAGAL] Ketik y atau n saja.")
+            print("[GAGAL] Masukkan y atau n.")
 
         if pilihan == "n":
             return

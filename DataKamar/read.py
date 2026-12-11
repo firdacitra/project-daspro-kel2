@@ -4,8 +4,6 @@ from pathlib import Path
 
 from kamar_data import baca_kamar
 
-
-# Lokasi file
 FOLDER = Path(__file__).resolve().parent
 FILE_PROPERTI = FOLDER.parent / "DataProperti" / "properti.csv"
 
@@ -18,7 +16,7 @@ def baca_properti():
     if not FILE_PROPERTI.exists():
         return []
 
-    with open(FILE_PROPERTI, "r", newline="", encoding="utf-8") as file:
+    with open(FILE_PROPERTI, "r", newline="", encoding="utf-8-sig") as file:
         return list(csv.DictReader(file))
 
 
@@ -33,8 +31,8 @@ def tampilkan_daftar_properti(data_properti):
 
     for properti in data_properti:
         print(
-            f"{properti['id_properti']:<15} | "
-            f"{properti['nama_kos']:<25}"
+            f"{properti.get('id_properti', ''):<15} | "
+            f"{properti.get('nama_kos', ''):<25}"
         )
 
 
@@ -52,13 +50,13 @@ def pilih_properti():
             "\nMasukkan ID properti (Enter untuk kembali): "
         ).strip()
 
-        if id_properti == "":
+        if not id_properti:
             return None
 
         properti = next(
             (
                 p for p in data_properti
-                if p["id_properti"].strip().lower() == id_properti.lower()
+                if p.get("id_properti", "").strip().lower() == id_properti.lower()
             ),
             None
         )
@@ -66,7 +64,7 @@ def pilih_properti():
         if properti:
             return properti
 
-        print("[GAGAL] ID properti tidak ditemukan.")
+        print("[GAGAL] ID properti tidak ditemukan. Silakan masukkan ulang.")
 
 
 def tampilkan_tabel(daftar_kamar):
@@ -83,12 +81,12 @@ def tampilkan_tabel(daftar_kamar):
 
     for kamar in daftar_kamar:
         baris.append([
-            kamar["id_kamar"],
+            kamar.get("id_kamar", ""),
             kamar.get("id_properti", "-"),
-            kamar["nomor_kamar"],
-            kamar["tipe_kamar"],
-            format_rupiah(kamar["harga_sewa"]),
-            kamar["status_ketersediaan"]
+            kamar.get("nomor_kamar", ""),
+            kamar.get("tipe_kamar", ""),
+            format_rupiah(kamar.get("harga_sewa", 0)),
+            kamar.get("status_ketersediaan", "")
         ])
 
     lebar = [len(teks) for teks in judul]
@@ -115,12 +113,12 @@ def tampilkan_ringkasan(daftar_kamar):
 
     tersedia = sum(
         1 for kamar in daftar_kamar
-        if kamar["status_ketersediaan"].strip().lower() == "tersedia"
+        if kamar.get("status_ketersediaan", "").strip().lower() == "tersedia"
     )
 
     terisi = sum(
         1 for kamar in daftar_kamar
-        if kamar["status_ketersediaan"].strip().lower() == "terisi"
+        if kamar.get("status_ketersediaan", "").strip().lower() == "terisi"
     )
 
     print(
@@ -137,22 +135,24 @@ def cari_kamar(daftar_kamar):
             "Masukkan nomor kamar (Enter untuk kembali): "
         ).strip().lower()
 
-        if kata == "":
+        if not kata:
             return
 
         hasil = [
             kamar for kamar in daftar_kamar
-            if kata in kamar["nomor_kamar"].strip().lower()
+            if kata in kamar.get("nomor_kamar", "").strip().lower()
         ]
 
-        tampilkan_tabel(hasil)
+        if hasil:
+            tampilkan_tabel(hasil)
+        else:
+            print("[INFO] Kamar tidak ditemukan. Silakan cari lagi.")
 
 
 def menu_kamar_properti(properti):
     id_properti = properti["id_properti"]
 
     while True:
-        # Hanya mengambil kamar milik properti yang dipilih
         daftar_kamar = [
             kamar for kamar in baca_kamar()
             if kamar.get("id_properti", "").strip().lower()
@@ -173,29 +173,24 @@ def menu_kamar_properti(properti):
 
         if pilihan == "1":
             tampilkan_tabel(daftar_kamar)
-
-            if daftar_kamar:
-                tampilkan_ringkasan(daftar_kamar)
-
+            tampilkan_ringkasan(daftar_kamar)
             input("\nTekan Enter untuk kembali ke menu...")
 
         elif pilihan == "2":
             hasil = [
                 kamar for kamar in daftar_kamar
-                if kamar["status_ketersediaan"].strip().lower()
+                if kamar.get("status_ketersediaan", "").strip().lower()
                 == "tersedia"
             ]
-
             tampilkan_tabel(hasil)
             input("\nTekan Enter untuk kembali ke menu...")
 
         elif pilihan == "3":
             hasil = [
                 kamar for kamar in daftar_kamar
-                if kamar["status_ketersediaan"].strip().lower()
+                if kamar.get("status_ketersediaan", "").strip().lower()
                 == "terisi"
             ]
-
             tampilkan_tabel(hasil)
             input("\nTekan Enter untuk kembali ke menu...")
 

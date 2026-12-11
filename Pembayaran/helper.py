@@ -4,7 +4,10 @@ import os
 
 FOLDER = os.path.dirname(os.path.abspath(__file__))
 
-FILE_PEMBAYARAN = os.path.join(FOLDER, "pembayaran.csv")
+FILE_PEMBAYARAN = os.path.join(
+    FOLDER,
+    "pembayaran.csv"
+)
 
 KOLOM_PEMBAYARAN = [
     "id_pembayaran",
@@ -18,9 +21,18 @@ KOLOM_PEMBAYARAN = [
     "status"
 ]
 
+
 def siapkan_file():
-    if not os.path.exists(FILE_PEMBAYARAN):
-        with open(FILE_PEMBAYARAN, "w", newline="", encoding="utf-8") as file:
+    if (
+        not os.path.exists(FILE_PEMBAYARAN)
+        or os.path.getsize(FILE_PEMBAYARAN) == 0
+    ):
+        with open(
+            FILE_PEMBAYARAN,
+            "w",
+            newline="",
+            encoding="utf-8"
+        ) as file:
             writer = csv.DictWriter(
                 file,
                 fieldnames=KOLOM_PEMBAYARAN
@@ -31,16 +43,29 @@ def siapkan_file():
 def baca_pembayaran():
     siapkan_file()
 
-    with open(FILE_PEMBAYARAN, "r", newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
+    with open(
+        FILE_PEMBAYARAN,
+        "r",
+        newline="",
+        encoding="utf-8-sig"
+    ) as file:
+        reader = csv.DictReader(file)
+        return list(reader)
 
 
 def simpan_pembayaran(data):
-    with open(FILE_PEMBAYARAN, "w", newline="", encoding="utf-8") as file:
+    with open(
+        FILE_PEMBAYARAN,
+        "w",
+        newline="",
+        encoding="utf-8"
+    ) as file:
         writer = csv.DictWriter(
             file,
-            fieldnames=KOLOM_PEMBAYARAN
+            fieldnames=KOLOM_PEMBAYARAN,
+            extrasaction="ignore"
         )
+
         writer.writeheader()
         writer.writerows(data)
 
@@ -48,16 +73,21 @@ def simpan_pembayaran(data):
 def generate_id():
     data = baca_pembayaran()
 
-    nomor = 1
+    nomor_terbesar = 0
 
     for pembayaran in data:
-        id_pembayaran = pembayaran["id_pembayaran"]
+        id_pembayaran = pembayaran.get(
+            "id_pembayaran", ""
+        ).strip().upper()
 
         if id_pembayaran.startswith("PB"):
             try:
-                angka = int(id_pembayaran[2:])
-                nomor = max(nomor, angka + 1)
+                nomor = int(id_pembayaran[2:])
+                nomor_terbesar = max(
+                    nomor_terbesar,
+                    nomor
+                )
             except ValueError:
-                pass
+                continue
 
-    return f"PB{nomor:03d}"
+    return f"PB{nomor_terbesar + 1:03d}"

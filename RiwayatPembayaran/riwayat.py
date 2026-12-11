@@ -6,13 +6,13 @@ def tampilkan_riwayat(id_penghuni):
     while True:
         data = cari_riwayat(id_penghuni)
 
-        print("\n" + "=" * 100)
+        print("\n" + "=" * 110)
         print("                         RIWAYAT PEMBAYARAN")
-        print("=" * 100)
+        print("=" * 110)
 
         if not data:
             print("Belum ada riwayat pembayaran.")
-            print("=" * 100)
+            print("=" * 110)
             input("\nTekan Enter untuk kembali...")
             return
 
@@ -26,20 +26,27 @@ def tampilkan_riwayat(id_penghuni):
             f"{'Status':<20}"
         )
 
-        print("-" * 100)
+        print("-" * 110)
 
         for nomor, pembayaran in enumerate(data, start=1):
+            id_pembayaran = pembayaran.get("id_pembayaran") or "-"
+            periode = pembayaran.get("bulan") or "-"
+            tanggal = pembayaran.get("tanggal_bayar") or "-"
+            jumlah = format_rupiah(pembayaran.get("jumlah_bayar"))
+            metode = pembayaran.get("metode_pembayaran") or "-"
+            status = pembayaran.get("status") or "-"
+
             print(
                 f"{nomor:<5}"
-                f"{pembayaran['id_pembayaran']:<18}"
-                f"{pembayaran['bulan']:<18}"
-                f"{pembayaran['tanggal_bayar'] or '-':<18}"
-                f"{format_rupiah(pembayaran['jumlah_bayar']):<18}"
-                f"{pembayaran['metode_pembayaran'] or '-':<15}"
-                f"{pembayaran['status']:<20}"
+                f"{id_pembayaran:<18}"
+                f"{periode:<18}"
+                f"{tanggal:<18}"
+                f"{jumlah:<18}"
+                f"{metode:<15}"
+                f"{status:<20}"
             )
 
-        print("=" * 100)
+        print("=" * 110)
 
         print("\nMENU RIWAYAT")
         print("1. Cari Riwayat Pembayaran")
@@ -62,33 +69,44 @@ def cari_berdasarkan_id(id_penghuni):
     data = cari_riwayat(id_penghuni)
 
     if not data:
-        print("Belum ada riwayat pembayaran.")
+        print("\nBelum ada riwayat pembayaran.")
+        input("\nTekan Enter untuk kembali...")
         return
 
-    id_cari = input("\nMasukkan ID pembayaran: ").strip()
+    id_cari = input("\nMasukkan ID pembayaran (0 untuk kembali): ").strip()
+
+    if id_cari == "0":
+        return
 
     ditemukan = None
 
     for pembayaran in data:
-        if pembayaran["id_pembayaran"].strip().lower() == id_cari.lower():
+        id_data = (pembayaran.get("id_pembayaran") or "").strip()
+
+        if id_data.lower() == id_cari.lower():
             ditemukan = pembayaran
             break
 
     if ditemukan is None:
         print("\nRiwayat pembayaran tidak ditemukan!")
+        input("\nTekan Enter untuk kembali...")
         return
 
-    print("\n========== DETAIL RIWAYAT PEMBAYARAN ==========")
-    print(f"ID Pembayaran   : {ditemukan['id_pembayaran']}")
-    print(f"ID Penghuni     : {ditemukan['id_penghuni']}")
-    print(f"Nama Penghuni   : {ditemukan['nama_penghuni']}")
-    print(f"Nomor Kamar     : {ditemukan['no_kamar']}")
-    print(f"Periode         : {ditemukan['bulan']}")
-    print(f"Tanggal Bayar   : {ditemukan['tanggal_bayar'] or '-'}")
-    print(f"Jumlah Bayar    : {format_rupiah(ditemukan['jumlah_bayar'])}")
-    print(f"Metode          : {ditemukan['metode_pembayaran'] or '-'}")
-    print(f"Status          : {ditemukan['status']}")
-    print("=" * 50)
+    print("\n" + "=" * 55)
+    print("             DETAIL RIWAYAT PEMBAYARAN")
+    print("=" * 55)
+
+    print(f"ID Pembayaran   : {ditemukan.get('id_pembayaran') or '-'}")
+    print(f"ID Penghuni     : {ditemukan.get('id_penghuni') or '-'}")
+    print(f"Nama Penghuni   : {ditemukan.get('nama_penghuni') or '-'}")
+    print(f"Nomor Kamar     : {ditemukan.get('no_kamar') or '-'}")
+    print(f"Periode         : {ditemukan.get('bulan') or '-'}")
+    print(f"Tanggal Bayar   : {ditemukan.get('tanggal_bayar') or '-'}")
+    print(f"Jumlah Bayar    : {format_rupiah(ditemukan.get('jumlah_bayar'))}")
+    print(f"Metode          : {ditemukan.get('metode_pembayaran') or '-'}")
+    print(f"Status          : {ditemukan.get('status') or '-'}")
+
+    print("=" * 55)
 
     input("\nTekan Enter untuk kembali...")
 
@@ -100,3 +118,4 @@ if __name__ == "__main__":
         tampilkan_riwayat(sys.argv[1])
     else:
         print("ID penghuni tidak diberikan.")
+        print("Riwayat harus dibuka melalui dashboard penghuni.")

@@ -51,79 +51,120 @@ def tampilkan_tabel(data):
 
     for properti in data:
         print(
-            f"{properti['id_properti']:<10}"
-            f"{properti['nama_kos']:<22}"
-            f"{properti['alamat']:<30}"
-            f"{properti['telepon_pemilik']:<18}"
-            f"{properti['jumlah_lantai']:<10}"
-            f"{properti['deskripsi']:<20}"
+            f"{properti.get('id_properti', ''):<10}"
+            f"{properti.get('nama_kos', ''):<22}"
+            f"{properti.get('alamat', ''):<30}"
+            f"{properti.get('telepon_pemilik', ''):<18}"
+            f"{properti.get('jumlah_lantai', ''):<10}"
+            f"{properti.get('deskripsi', ''):<20}"
         )
 
     print("=" * 110)
+
+
+def input_nama():
+    while True:
+        nama = input("Nama kos              : ").strip()
+
+        if nama:
+            return nama
+
+        print("Nama kos wajib diisi!")
+
+
+def input_alamat():
+    while True:
+        alamat = input("Alamat                : ").strip()
+
+        if alamat:
+            return alamat
+
+        print("Alamat wajib diisi!")
+
+
+def input_telepon():
+    while True:
+        telepon = input("Nomor telepon pemilik : ").strip()
+
+        if not telepon.isdigit():
+            print("Nomor telepon hanya boleh berisi angka!")
+
+        elif not 11 <= len(telepon) <= 13:
+            print("Nomor telepon harus terdiri dari 11–13 digit!")
+
+        else:
+            return telepon
+
+
+def input_lantai():
+    while True:
+        lantai = input("Jumlah lantai         : ").strip()
+
+        if lantai.isdigit() and int(lantai) > 0:
+            return lantai
+
+        print("Jumlah lantai harus berupa angka lebih dari 0!")
+
+
+def generate_id_properti(data):
+    nomor_terbesar = 0
+
+    for properti in data:
+        id_lama = properti.get("id_properti", "")
+
+        if id_lama.startswith("P"):
+            try:
+                nomor = int(id_lama[1:])
+                nomor_terbesar = max(nomor_terbesar, nomor)
+            except ValueError:
+                continue
+
+    return f"P{nomor_terbesar + 1:03d}"
 
 
 def tambah_properti():
     siapkan_file()
 
     while True:
-        # Tampilkan tabel sebelum input
         data = baca_properti()
 
         print("\n========== TAMBAH PROPERTI ==========")
         tampilkan_tabel(data)
 
-        # Generate ID otomatis
-        nomor_terbesar = 0
-
-        for properti in data:
-            try:
-                nomor = int(properti["id_properti"][1:])
-                nomor_terbesar = max(nomor_terbesar, nomor)
-            except (ValueError, IndexError):
-                continue
-
-        id_properti = f"P{nomor_terbesar + 1:03d}"
+        id_properti = generate_id_properti(data)
 
         print("\n--- INPUT PROPERTI BARU ---")
         print(f"ID Properti           : {id_properti}")
 
-        nama = input("Nama kos              : ").strip()
-        alamat = input("Alamat                : ").strip()
-        telepon = input("Nomor telepon pemilik : ").strip()
+        nama = input_nama()
+        alamat = input_alamat()
+        telepon = input_telepon()
+        lantai = input_lantai()
+        deskripsi = input("Deskripsi kos         : ").strip()
 
-        if not nama or not alamat or not telepon:
-            print("\nNama, alamat, dan telepon wajib diisi!")
+        properti_baru = {
+            "id_properti": id_properti,
+            "nama_kos": nama,
+            "alamat": alamat,
+            "telepon_pemilik": telepon,
+            "jumlah_lantai": lantai,
+            "deskripsi": deskripsi
+        }
 
-        else:
-            while True:
-                lantai = input("Jumlah lantai         : ").strip()
-
-                if lantai.isdigit() and int(lantai) > 0:
-                    break
-
-                print("Jumlah lantai harus berupa angka lebih dari 0!")
-
-            deskripsi = input("Deskripsi kos         : ").strip()
-
-            properti_baru = {
-                "id_properti": id_properti,
-                "nama_kos": nama,
-                "alamat": alamat,
-                "telepon_pemilik": telepon,
-                "jumlah_lantai": lantai,
-                "deskripsi": deskripsi
-            }
-
+        try:
             with open(FILE_CSV, "a", newline="", encoding="utf-8") as file:
                 writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
                 writer.writerow(properti_baru)
 
-            print(f"\nProperti berhasil ditambahkan!")
+            print("\nProperti berhasil ditambahkan!")
             print(f"ID Properti : {id_properti}")
             print(f"Nama Kos    : {nama}")
 
-        # Perulangan tambah properti
+        except OSError as error:
+            print(f"\nGagal menyimpan data properti: {error}")
+
         print("\n----------------------------------------")
+
         while True:
             ulang = input(
                 "Apakah ingin menambahkan properti lagi? (y/n): "

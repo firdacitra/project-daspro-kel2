@@ -2,54 +2,118 @@
 from helper import baca_pembayaran
 
 
+def format_rupiah(jumlah):
+    try:
+        angka = int(jumlah or 0)
+        return "Rp" + f"{angka:,}".replace(",", ".")
+    except (ValueError, TypeError):
+        return "Tidak valid"
+
+
 def tampilkan_tabel_pembayaran(data):
-    print("\n" + "=" * 125)
+    print("\n" + "=" * 135)
     print("                         DATA PEMBAYARAN TEMAN KOS")
-    print("=" * 125)
+    print("=" * 135)
 
     if not data:
         print("Belum ada data pembayaran.")
-        print("=" * 125)
+        print("=" * 135)
         return
 
     print(
         f"{'ID BAYAR':<12}"
         f"{'ID PENGHUNI':<14}"
         f"{'NAMA PENGHUNI':<20}"
-        f"{'KAMAR':<9}"
+        f"{'KAMAR':<10}"
         f"{'JUMLAH':<16}"
         f"{'PERIODE':<20}"
         f"{'TGL BAYAR':<14}"
-        f"{'METODE':<12}"
-        f"{'STATUS':<15}"
+        f"{'METODE':<14}"
+        f"{'STATUS':<20}"
     )
 
-    print("-" * 125)
+    print("-" * 135)
 
     for p in data:
-        jumlah = int(p["jumlah_bayar"] or 0)
-        jumlah_format = f"Rp{jumlah:,}".replace(",", ".")
-
         print(
-            f"{p['id_pembayaran']:<12}"
-            f"{p['id_penghuni']:<14}"
-            f"{p['nama_penghuni'][:18]:<20}"
-            f"{p['no_kamar']:<9}"
-            f"{jumlah_format:<16}"
-            f"{p['bulan'][:18]:<20}"
-            f"{(p['tanggal_bayar'] or '-'):<14}"
-            f"{(p['metode_pembayaran'] or '-'):<12}"
-            f"{p['status']:<15}"
+            f"{p.get('id_pembayaran', ''):<12}"
+            f"{p.get('id_penghuni', ''):<14}"
+            f"{p.get('nama_penghuni', '')[:18]:<20}"
+            f"{p.get('no_kamar', ''):<10}"
+            f"{format_rupiah(p.get('jumlah_bayar', '')):<16}"
+            f"{p.get('bulan', '')[:18]:<20}"
+            f"{p.get('tanggal_bayar') or '-':<14}"
+            f"{p.get('metode_pembayaran') or '-':<14}"
+            f"{p.get('status', ''):<20}"
         )
 
-    print("=" * 125)
+    print("=" * 135)
     print(f"Total data pembayaran: {len(data)}")
+
+
+def filter_status(data):
+    while True:
+        print("\n========== FILTER STATUS PEMBAYARAN ==========")
+        print("1. Belum Lunas")
+        print("2. Menunggu Verifikasi")
+        print("3. Lunas")
+        print("0. Kembali")
+        
+        pilihan = input("Pilih status: ").strip()
+
+        daftar_status = {
+            "1": "Belum Lunas",
+            "2": "Menunggu Verifikasi",
+            "3": "Lunas"
+        }
+
+        if pilihan == "0":
+            return
+
+        if pilihan not in daftar_status:
+            print("[GAGAL] Pilihan status tidak valid.")
+            continue
+
+        status_pilihan = daftar_status[pilihan]
+
+        hasil = [
+            p for p in data
+            if p.get("status", "").strip().lower()
+            == status_pilihan.lower()
+        ]
+
+        print(f"\nFilter Status: {status_pilihan}")
+        tampilkan_tabel_pembayaran(hasil)
+        input("\nTekan Enter untuk kembali...")
+        return
+
+
+def filter_periode(data):
+    while True:
+        bulan = input(
+            "\nMasukkan periode pembayaran (0 untuk kembali): "
+        ).strip()
+
+        if bulan == "0":
+            return
+
+        if not bulan:
+            print("[GAGAL] Periode tidak boleh kosong.")
+            continue
+
+        hasil = [
+            p for p in data
+            if p.get("bulan", "").strip().lower() == bulan.lower()
+        ]
+
+        print(f"\nFilter Periode: {bulan}")
+        tampilkan_tabel_pembayaran(hasil)
+        input("\nTekan Enter untuk kembali...")
+        return
 
 
 def lihat_pembayaran():
     while True:
-        data = baca_pembayaran()
-
         print("\n========== DATA PEMBAYARAN ==========")
         print("1. Lihat Semua Pembayaran")
         print("2. Filter Berdasarkan Status")
@@ -60,59 +124,24 @@ def lihat_pembayaran():
         pilihan = input("Pilih menu: ").strip()
 
         if pilihan == "1":
+            data = baca_pembayaran()
             tampilkan_tabel_pembayaran(data)
+            input("\nTekan Enter untuk kembali...")
 
         elif pilihan == "2":
-            print("\nStatus Pembayaran:")
-            print("1. Belum Lunas")
-            print("2. Menunggu Verifikasi")
-            print("3. Lunas")
-
-            status = {
-                "1": "Belum Lunas",
-                "2": "Menunggu Verifikasi",
-                "3": "Lunas"
-            }
-
-            pilih_status = input("Pilih status: ").strip()
-
-            if pilih_status in status:
-                hasil = [
-                    p for p in data
-                    if p["status"].strip().lower()
-                    == status[pilih_status].lower()
-                ]
-
-                print(f"\nFilter Status: {status[pilih_status]}")
-                tampilkan_tabel_pembayaran(hasil)
-
-            else:
-                print("Pilihan status tidak valid!")
+            data = baca_pembayaran()
+            filter_status(data)
 
         elif pilihan == "3":
-            bulan = input(
-                "\nMasukkan periode pembayaran: "
-            ).strip()
-
-            if bulan:
-                hasil = [
-                    p for p in data
-                    if p["bulan"].strip().lower() == bulan.lower()
-                ]
-
-                print(f"\nFilter Periode: {bulan}")
-                tampilkan_tabel_pembayaran(hasil)
-            else:
-                print("Periode tidak boleh kosong!")
+            data = baca_pembayaran()
+            filter_periode(data)
 
         elif pilihan == "0":
             print("Kembali ke menu Pembayaran...")
-            break
+            return
 
         else:
-            print("Pilihan tidak valid!")
-
-        input("\nTekan Enter untuk melanjutkan...")
+            print("[GAGAL] Pilihan tidak valid.")
 
 
 if __name__ == "__main__":

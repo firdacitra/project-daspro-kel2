@@ -5,17 +5,44 @@ from pathlib import Path
 from kamar_data import baca_kamar, simpan_kamar
 from read import tampilkan_tabel, format_rupiah
 
-
 FOLDER = Path(__file__).resolve().parent
-FILE_PROPERTI = FOLDER.parent / "DataProperti" / "properti.csv"
+PROJECT_DIR = FOLDER.parent
+FILE_PROPERTI = PROJECT_DIR / "DataProperti" / "properti.csv"
+FILE_PENGHUNI = PROJECT_DIR / "DataPenghuni" / "data_penghuni.csv"
+
+
+def baca_csv(file_path):
+    if not file_path.exists():
+        return []
+
+    with open(file_path, "r", newline="", encoding="utf-8-sig") as file:
+        return list(csv.DictReader(file))
 
 
 def baca_properti():
-    if not FILE_PROPERTI.exists():
-        return []
+    return baca_csv(FILE_PROPERTI)
 
-    with open(FILE_PROPERTI, "r", newline="", encoding="utf-8") as file:
-        return list(csv.DictReader(file))
+
+def baca_penghuni():
+    return baca_csv(FILE_PENGHUNI)
+
+
+def penghuni_aktif_di_kamar(id_properti, nomor_kamar):
+    penghuni = baca_penghuni()
+
+    for orang in penghuni:
+        properti_penghuni = orang.get("id_properti", "").strip().upper()
+        nomor_penghuni = orang.get("no_kamar", "").strip().lower()
+        status = orang.get("status", "Aktif").strip().lower()
+
+        if (
+            properti_penghuni == id_properti.strip().upper()
+            and nomor_penghuni == nomor_kamar.strip().lower()
+            and status == "aktif"
+        ):
+            return True
+
+    return False
 
 
 def tampilkan_daftar_properti(data_properti):
@@ -29,8 +56,8 @@ def tampilkan_daftar_properti(data_properti):
 
     for properti in data_properti:
         print(
-            f"{properti['id_properti']:<15} | "
-            f"{properti['nama_kos']:<25}"
+            f"{properti.get('id_properti', ''):<15} | "
+            f"{properti.get('nama_kos', ''):<25}"
         )
 
 
@@ -48,13 +75,13 @@ def pilih_properti():
             "\nMasukkan ID properti (Enter untuk kembali): "
         ).strip()
 
-        if id_properti == "":
+        if not id_properti:
             return None
 
         properti = next(
             (
                 p for p in data_properti
-                if p["id_properti"].strip().lower() == id_properti.lower()
+                if p.get("id_properti", "").strip().lower() == id_properti.lower()
             ),
             None
         )
@@ -62,33 +89,21 @@ def pilih_properti():
         if properti:
             return properti
 
-        print("[GAGAL] ID properti tidak ditemukan.")
-
-
-def cari_berdasarkan_nomor(daftar_kamar, nomor):
-    for kamar in daftar_kamar:
-        if kamar["nomor_kamar"].strip().lower() == nomor.strip().lower():
-            return kamar
-
-    return None
+        print("[GAGAL] ID properti tidak ditemukan. Silakan masukkan ulang.")
 
 
 def nomor_dipakai_kamar_lain(daftar_kamar, nomor, id_kamar):
-    for kamar in daftar_kamar:
-        if (
-            kamar["id_kamar"] != id_kamar
-            and kamar["nomor_kamar"].strip().lower() == nomor.strip().lower()
-        ):
-            return True
-
-    return False
+    return any(
+        kamar.get("id_kamar") != id_kamar
+        and kamar.get("nomor_kamar", "").strip().lower() == nomor.strip().lower()
+        for kamar in daftar_kamar
+    )
 
 
 def ubah_kamar_properti(properti):
     id_properti = properti["id_properti"]
 
     while True:
-        # Ambil kamar berdasarkan properti yang dipilih
         semua_kamar = baca_kamar()
 
         daftar_kamar = [
@@ -111,101 +126,107 @@ def ubah_kamar_properti(properti):
             "\nNomor kamar yang diubah (Enter untuk kembali): "
         ).strip()
 
-        if nomor_dicari == "":
-            print("Kembali ke menu kamar.")
+        if not nomor_dicari:
             return
 
-        kamar = cari_berdasarkan_nomor(daftar_kamar, nomor_dicari)
+        kamar = next(
+            (
+                k for k in daftar_kamar
+                if k.get("nomor_kamar", "").strip().lower()
+                == nomor_dicari.lower()
+            ),
+            None
+        )
 
         if kamar is None:
-            print(f"[GAGAL] Kamar {nomor_dicari} tidak ditemukan.")
+            print("[GAGAL] Kamar tidak ditemukan. Silakan masukkan ulang.")
             continue
 
-        # Nomor kamar baru
-        while True:
-            nomor_baru = input(
-                f"Nomor kamar [{kamar['nomor_kamar']}]: "
-            ).strip()
+        nomor_lama = kamar["nomor_kamar"]
+        kamar_dihuni = penghuni_aktif_di_kamar(id_properti, nomor_lama)
 
-            if nomor_baru == "":
-                nomor_baru = kamar["nomor_kamar"]
+        print("\nTekan Enter jika tidak ingin mengubah data.")
+
+        while True:
+            nomor_baru = input(f"Nomor kamar [{nomor_lama}]: ").strip()
+
+            if not nomor_baru:
+                nomor_baru = nomor_lama
                 break
+
+            if kamar_dihuni and nomor_baru.lower() != nomor_lama.lower():
+                print("[GAGAL] Nomor kamar tidak dapat diubah karena masih dihuni.")
+                continue
 
             if nomor_dipakai_kamar_lain(
                 daftar_kamar, nomor_baru, kamar["id_kamar"]
             ):
-                print(f"[GAGAL] Kamar {nomor_baru} sudah ada di properti ini.")
-            else:
-                break
+                print("[GAGAL] Nomor kamar sudah digunakan di properti ini.")
+                continue
 
-        # Tipe kamar baru
+            break
+
         tipe_baru = input(
             f"Tipe kamar [{kamar['tipe_kamar']}]: "
         ).strip()
 
-        if tipe_baru == "":
+        if not tipe_baru:
             tipe_baru = kamar["tipe_kamar"]
 
-        # Harga sewa baru
         while True:
-            harga_baru = input(
-                f"Harga sewa per bulan "
-                f"[{format_rupiah(kamar['harga_sewa'])}]: "
+            harga_input = input(
+                f"Harga sewa per bulan [{format_rupiah(kamar['harga_sewa'])}]: "
             ).strip()
 
-            if harga_baru == "":
+            if not harga_input:
                 harga_baru = int(kamar["harga_sewa"])
                 break
 
-            if harga_baru.isdigit() and int(harga_baru) > 0:
-                harga_baru = int(harga_baru)
+            if harga_input.isdigit() and int(harga_input) > 0:
+                harga_baru = int(harga_input)
                 break
 
             print("[GAGAL] Harga harus berupa angka lebih dari 0.")
 
-        # Tampilkan perubahan
-        ada_perubahan = False
+        perubahan = {}
 
-        print("\n========== RINCIAN PERUBAHAN ==========")
-
-        if nomor_baru != kamar["nomor_kamar"]:
-            print(f"Nomor : {kamar['nomor_kamar']} -> {nomor_baru}")
-            ada_perubahan = True
+        if nomor_baru != nomor_lama:
+            perubahan["nomor_kamar"] = nomor_baru
 
         if tipe_baru != kamar["tipe_kamar"]:
-            print(f"Tipe  : {kamar['tipe_kamar']} -> {tipe_baru}")
-            ada_perubahan = True
+            perubahan["tipe_kamar"] = tipe_baru
 
         if harga_baru != int(kamar["harga_sewa"]):
-            print(
-                f"Harga : {format_rupiah(kamar['harga_sewa'])} "
-                f"-> {format_rupiah(harga_baru)}"
-            )
-            ada_perubahan = True
+            perubahan["harga_sewa"] = str(harga_baru)
 
-        if not ada_perubahan:
-            print("Tidak ada perubahan.")
+        if not perubahan:
+            print("\nTidak ada perubahan data.")
 
         else:
+            print("\n========== RINCIAN PERUBAHAN ==========")
+
+            for kolom, nilai_baru in perubahan.items():
+                print(
+                    f"{kolom.replace('_', ' ').title()} : "
+                    f"{kamar[kolom]} -> {nilai_baru}"
+                )
+
             while True:
-                setuju = input(
-                    "\nSimpan perubahan? (y/n): "
-                ).strip().lower()
+                setuju = input("\nSimpan perubahan? (y/n): ").strip().lower()
 
                 if setuju in ("y", "n"):
                     break
 
-                print("[GAGAL] Ketik y atau n saja.")
+                print("[GAGAL] Masukkan y atau n.")
 
             if setuju == "y":
-                kamar["nomor_kamar"] = nomor_baru
-                kamar["tipe_kamar"] = tipe_baru
-                kamar["harga_sewa"] = harga_baru
+                kamar.update(perubahan)
 
-                # Simpan semua kamar agar data properti lain tetap aman
-                simpan_kamar(semua_kamar)
-
-                print("[SUKSES] Data kamar berhasil diubah.")
+                try:
+                    simpan_kamar(semua_kamar)
+                    print("[SUKSES] Data kamar berhasil diubah.")
+                except (OSError, csv.Error) as error:
+                    print(f"[GAGAL] Perubahan tidak tersimpan: {error}")
 
             else:
                 print("Perubahan dibatalkan.")
@@ -218,10 +239,9 @@ def ubah_kamar_properti(properti):
             if lagi in ("y", "n"):
                 break
 
-            print("[GAGAL] Ketik y atau n saja.")
+            print("[GAGAL] Masukkan y atau n.")
 
         if lagi == "n":
-            print("Selesai mengubah kamar.")
             return
 
 
@@ -235,14 +255,12 @@ def ubah_kamar():
         ubah_kamar_properti(properti)
 
         while True:
-            pilihan = input(
-                "\nPilih properti lain? (y/n): "
-            ).strip().lower()
+            pilihan = input("\nPilih properti lain? (y/n): ").strip().lower()
 
             if pilihan in ("y", "n"):
                 break
 
-            print("[GAGAL] Ketik y atau n saja.")
+            print("[GAGAL] Masukkan y atau n.")
 
         if pilihan == "n":
             return

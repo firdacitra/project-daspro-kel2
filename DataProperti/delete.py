@@ -2,7 +2,9 @@
 import csv
 from pathlib import Path
 
-FILE_CSV = Path(__file__).resolve().parent / "properti.csv"
+FOLDER = Path(__file__).resolve().parent
+FILE_CSV = FOLDER / "properti.csv"
+PROJECT_DIR = FOLDER.parent
 
 FIELDNAMES = [
     "id_properti",
@@ -12,6 +14,20 @@ FIELDNAMES = [
     "jumlah_lantai",
     "deskripsi"
 ]
+
+FILE_RELASI = {
+    "DataKamar": "kamar.csv",
+    "DataPenghuni": "data_penghuni.csv",
+    "DataFasilitas": "fasilitas.csv"
+}
+
+
+def baca_properti():
+    if not FILE_CSV.exists() or FILE_CSV.stat().st_size == 0:
+        return []
+
+    with open(FILE_CSV, "r", newline="", encoding="utf-8-sig") as file:
+        return list(csv.DictReader(file))
 
 
 def tampilkan_tabel(data):
@@ -28,12 +44,12 @@ def tampilkan_tabel(data):
 
     for properti in data:
         baris.append([
-            properti["id_properti"],
-            properti["nama_kos"],
-            properti["alamat"],
-            properti["telepon_pemilik"],
-            properti["jumlah_lantai"],
-            properti["deskripsi"]
+            properti.get("id_properti", ""),
+            properti.get("nama_kos", ""),
+            properti.get("alamat", ""),
+            properti.get("telepon_pemilik", ""),
+            properti.get("jumlah_lantai", ""),
+            properti.get("deskripsi", "")
         ])
 
     lebar = [len(teks) for teks in judul]
@@ -57,79 +73,129 @@ def tampilkan_tabel(data):
         ))
 
 
-def hapus_properti():
+def pilih_properti(data):
     while True:
-        print("\n========== HAPUS DATA PROPERTI ==========")
-
-        if not FILE_CSV.exists():
-            print("Belum ada data properti.")
-            return
-
-        with open(FILE_CSV, "r", newline="", encoding="utf-8-sig") as file:
-            data = list(csv.DictReader(file))
-
-        if not data:
-            print("Belum ada data properti.")
-            return
-
-        # Tampilkan seluruh data properti
         tampilkan_tabel(data)
 
-        # Pencarian berdasarkan ID atau nama
         cari = input(
             "\nMasukkan ID atau nama kos (Enter untuk kembali): "
         ).strip()
 
         if not cari:
-            print("Kembali ke menu properti...")
-            return
+            return None
 
         hasil = [
             p for p in data
-            if p["id_properti"].lower() == cari.lower()
-            or cari.lower() in p["nama_kos"].lower()
+            if p.get("id_properti", "").lower() == cari.lower()
+            or cari.lower() in p.get("nama_kos", "").lower()
         ]
 
         if not hasil:
-            print("\nData properti tidak ditemukan!")
+            print("\nData properti tidak ditemukan. Silakan cari lagi.")
+            continue
+
+        if len(hasil) == 1:
+            return hasil[0]
+
+        print("\nDitemukan beberapa properti:")
+        tampilkan_tabel(hasil)
+
+        while True:
+            id_properti = input(
+                "\nMasukkan ID properti yang ingin dihapus "
+                "(Enter untuk mencari ulang): "
+            ).strip().upper()
+
+            if not id_properti:
+                break
+
+            properti = next(
+                (
+                    p for p in hasil
+                    if p.get("id_properti", "").upper() == id_properti
+                ),
+                None
+            )
+
+            if properti is not None:
+                return properti
+
+            print("ID properti tidak sesuai. Silakan masukkan ulang.")
+
+
+def cek_relasi(id_properti):
+    for folder, nama_file in FILE_RELASI.items():
+        file_relasi = PROJECT_DIR / folder / nama_file
+
+        if not file_relasi.exists() or file_relasi.stat().st_size == 0:
+            continue
+
+        try:
+            with open(
+                file_relasi, "r", newline="", encoding="utf-8-sig"
+            ) as file:
+                reader = csv.DictReader(file)
+
+                if not reader.fieldnames or "id_properti" not in reader.fieldnames:
+                    return (
+                        True,
+                        f"Kolom id_properti tidak ditemukan pada {folder}/{nama_file}"
+                    )
+
+                for baris in reader:
+                    if baris.get("id_properti", "").strip() == id_properti:
+                        return (
+                            True,
+                            f"Masih terdapat data terkait di {folder}/{nama_file}"
+                        )
+
+        except (OSError, csv.Error) as error:
+            return True, f"Gagal memeriksa {folder}/{nama_file}: {error}"
+
+    return False, ""
+
+
+def simpan_data(data):
+    with open(FILE_CSV, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=FIELDNAMES)
+        writer.writeheader()
+        writer.writerows(data)
+
+
+def hapus_properti():
+    while True:
+        print("\n========== HAPUS DATA PROPERTI ==========")
+
+        data = baca_properti()
+
+        if not data:
+            print("Belum ada data properti.")
+            return
+
+        properti = pilih_properti(data)
+
+        if properti is None:
+            print("Kembali ke menu properti...")
+            return
+
+        print("\n========== DETAIL PROPERTI ==========")
+        print(f"ID Properti     : {properti['id_properti']}")
+        print(f"Nama Kos        : {properti['nama_kos']}")
+        print(f"Alamat          : {properti['alamat']}")
+        print(f"Telepon Pemilik : {properti['telepon_pemilik']}")
+        print(f"Jumlah Lantai   : {properti['jumlah_lantai']}")
+        print(f"Deskripsi       : {properti['deskripsi']}")
+
+        ada_data, pesan = cek_relasi(properti["id_properti"])
+
+        if ada_data:
+            print("\nProperti tidak dapat dihapus!")
+            print(f"Alasan: {pesan}")
+            print("Hapus atau pindahkan data terkait terlebih dahulu.")
 
         else:
-            # Jika hasil pencarian lebih dari satu
-            if len(hasil) > 1:
-                print("\nDitemukan beberapa properti:")
-                tampilkan_tabel(hasil)
-
-                id_properti = input(
-                    "\nMasukkan ID properti yang ingin dihapus: "
-                ).strip().upper()
-
-                properti = next(
-                    (
-                        p for p in hasil
-                        if p["id_properti"].upper() == id_properti
-                    ),
-                    None
-                )
-
-                if properti is None:
-                    print("ID properti tidak sesuai dengan hasil pencarian!")
-                    continue
-
-            else:
-                properti = hasil[0]
-
-            # Tampilkan detail properti yang dipilih
-            print("\n========== DETAIL PROPERTI ==========")
-            print(f"ID Properti    : {properti['id_properti']}")
-            print(f"Nama Kos       : {properti['nama_kos']}")
-            print(f"Alamat         : {properti['alamat']}")
-            print(f"Telepon Pemilik: {properti['telepon_pemilik']}")
-            print(f"Jumlah Lantai  : {properti['jumlah_lantai']}")
-            print(f"Deskripsi      : {properti['deskripsi']}")
-
             print("\nPERINGATAN: Data yang dihapus tidak dapat dikembalikan!")
 
-            # Konfirmasi penghapusan
             while True:
                 konfirmasi = input(
                     "\nApakah kamu yakin ingin menghapus properti ini? (y/n): "
@@ -141,24 +207,20 @@ def hapus_properti():
                 print("Pilihan tidak valid! Masukkan y atau n.")
 
             if konfirmasi == "y":
-                data.remove(properti)
+                data = [
+                    p for p in data
+                    if p.get("id_properti") != properti["id_properti"]
+                ]
 
-                with open(
-                    FILE_CSV, "w", newline="", encoding="utf-8"
-                ) as file:
-                    writer = csv.DictWriter(
-                        file,
-                        fieldnames=FIELDNAMES
-                    )
-                    writer.writeheader()
-                    writer.writerows(data)
-
-                print("\nData properti berhasil dihapus!")
+                try:
+                    simpan_data(data)
+                    print("\nData properti berhasil dihapus!")
+                except OSError as error:
+                    print(f"\nGagal menghapus data properti: {error}")
 
             else:
                 print("\nPenghapusan dibatalkan.")
 
-        # Perulangan hapus data
         while True:
             ulang = input(
                 "\nApakah ingin menghapus properti lain? (y/n): "

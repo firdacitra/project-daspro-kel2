@@ -1,3 +1,6 @@
+
+# PEMBAYARAN PENGHUNI
+
 from datetime import datetime
 
 from PembayaranPenghuni.helper import (
@@ -7,22 +10,35 @@ from PembayaranPenghuni.helper import (
 )
 
 
+def konfirmasi(pesan):
+    while True:
+        jawaban = input(pesan).strip().lower()
+
+        if jawaban == "y":
+            return True
+        elif jawaban == "n":
+            return False
+        else:
+            print("[GAGAL] Masukkan y atau n.")
+
+
 def tampilkan_tagihan(id_penghuni):
     data = baca_pembayaran()
 
-    tagihan_penghuni = []
+    id_penghuni = str(id_penghuni).strip().lower()
 
-    for pembayaran in data:
-        if pembayaran["id_penghuni"].strip().lower() == id_penghuni.strip().lower():
-            tagihan_penghuni.append(pembayaran)
+    tagihan_penghuni = [
+        p for p in data
+        if p.get("id_penghuni", "").strip().lower() == id_penghuni
+    ]
 
-    print("\n" + "=" * 85)
+    print("\n" + "=" * 90)
     print("                         DAFTAR TAGIHAN SEWA KOS")
-    print("=" * 85)
+    print("=" * 90)
 
     if not tagihan_penghuni:
         print("Belum ada tagihan untuk Anda.")
-        print("=" * 85)
+        print("=" * 90)
         return []
 
     print(
@@ -30,40 +46,29 @@ def tampilkan_tagihan(id_penghuni):
         f"{'ID Pembayaran':<18}"
         f"{'Periode':<20}"
         f"{'Jumlah':<20}"
+        f"{'Tanggal Bayar':<16}"
         f"{'Status':<22}"
     )
-    print("-" * 85)
+
+    print("-" * 90)
 
     for nomor, pembayaran in enumerate(tagihan_penghuni, start=1):
         print(
             f"{nomor:<5}"
-            f"{pembayaran['id_pembayaran']:<18}"
-            f"{pembayaran['bulan']:<20}"
-            f"{format_rupiah(pembayaran['jumlah_bayar']):<20}"
-            f"{pembayaran['status']:<22}"
+            f"{pembayaran.get('id_pembayaran', '-'):<18}"
+            f"{pembayaran.get('bulan', '-'):<20}"
+            f"{format_rupiah(pembayaran.get('jumlah_bayar', '')):<20}"
+            f"{pembayaran.get('tanggal_bayar') or '-':<16}"
+            f"{pembayaran.get('status', '-'):<22}"
         )
 
-    print("=" * 85)
+    print("=" * 90)
+    print(f"Total tagihan: {len(tagihan_penghuni)}")
 
     return tagihan_penghuni
 
 
-def bayar_tagihan(id_penghuni):
-    data = baca_pembayaran()
-
-    tagihan_tersedia = []
-
-    for pembayaran in data:
-        if (
-            pembayaran["id_penghuni"].strip().lower() == id_penghuni.strip().lower()
-            and pembayaran["status"].strip().lower() == "belum lunas"
-        ):
-            tagihan_tersedia.append(pembayaran)
-
-    if not tagihan_tersedia:
-        print("\nTidak ada tagihan yang bisa dibayar.")
-        return
-
+def tampilkan_tagihan_belum_lunas(data):
     print("\n========== TAGIHAN YANG BELUM DIBAYAR ==========")
 
     print(
@@ -72,46 +77,81 @@ def bayar_tagihan(id_penghuni):
         f"{'Periode':<20}"
         f"{'Jumlah':<20}"
     )
+
     print("-" * 65)
 
-    for nomor, pembayaran in enumerate(tagihan_tersedia, start=1):
+    for nomor, pembayaran in enumerate(data, start=1):
         print(
             f"{nomor:<5}"
-            f"{pembayaran['id_pembayaran']:<18}"
-            f"{pembayaran['bulan']:<20}"
-            f"{format_rupiah(pembayaran['jumlah_bayar']):<20}"
+            f"{pembayaran.get('id_pembayaran', '-'):<18}"
+            f"{pembayaran.get('bulan', '-'):<20}"
+            f"{format_rupiah(pembayaran.get('jumlah_bayar', '')):<20}"
         )
 
     print("-" * 65)
 
-    id_cari = input("\nMasukkan ID pembayaran yang ingin dibayar: ").strip()
 
-    pembayaran_dipilih = None
+def bayar_tagihan(id_penghuni):
+    data = baca_pembayaran()
 
-    for pembayaran in data:
+    id_penghuni = str(id_penghuni).strip().lower()
+
+    tagihan_tersedia = [
+        p for p in data
         if (
-            pembayaran["id_pembayaran"].strip().lower() == id_cari.lower()
-            and pembayaran["id_penghuni"].strip().lower() == id_penghuni.strip().lower()
-        ):
-            pembayaran_dipilih = pembayaran
-            break
+            p.get("id_penghuni", "").strip().lower() == id_penghuni
+            and p.get("status", "").strip().lower() == "belum lunas"
+        )
+    ]
 
-    if pembayaran_dipilih is None:
-        print("ID pembayaran tidak ditemukan!")
+    if not tagihan_tersedia:
+        print("\nTidak ada tagihan yang bisa dibayar.")
         return
 
-    if pembayaran_dipilih["status"].strip().lower() != "belum lunas":
-        print("Tagihan ini tidak dapat dibayar kembali.")
-        return
+    tampilkan_tagihan_belum_lunas(tagihan_tersedia)
+
+    while True:
+        id_cari = input(
+            "\nMasukkan ID pembayaran yang ingin dibayar "
+            "(0 untuk kembali): "
+        ).strip().upper()
+
+        if id_cari == "0":
+            print("Kembali ke menu pembayaran...")
+            return
+
+        if not id_cari:
+            print("[GAGAL] ID pembayaran tidak boleh kosong.")
+            continue
+
+        pembayaran_dipilih = next(
+            (
+                p for p in tagihan_tersedia
+                if p.get("id_pembayaran", "").strip().upper() == id_cari
+            ),
+            None
+        )
+
+        if pembayaran_dipilih is None:
+            print("[GAGAL] ID pembayaran tidak ditemukan dalam tagihan Anda.")
+            continue
+
+        break
 
     print("\n========== DETAIL PEMBAYARAN ==========")
-    print(f"ID Pembayaran : {pembayaran_dipilih['id_pembayaran']}")
-    print(f"Periode       : {pembayaran_dipilih['bulan']}")
-    print(f"Jumlah Bayar  : {format_rupiah(pembayaran_dipilih['jumlah_bayar'])}")
+    print(f"ID Pembayaran : {pembayaran_dipilih.get('id_pembayaran', '-')}")
+    print(f"Periode       : {pembayaran_dipilih.get('bulan', '-')}")
+    print(
+        f"Jumlah Bayar  : "
+        f"{format_rupiah(pembayaran_dipilih.get('jumlah_bayar', ''))}"
+    )
+    print(f"Status        : {pembayaran_dipilih.get('status', '-')}")
+    print("=======================================")
 
     print("\nPILIH METODE PEMBAYARAN")
     print("1. Transfer")
     print("2. Tunai")
+    print("0. Kembali")
 
     while True:
         pilihan = input("Pilih metode pembayaran: ").strip()
@@ -119,34 +159,53 @@ def bayar_tagihan(id_penghuni):
         if pilihan == "1":
             metode = "Transfer"
             break
+
         elif pilihan == "2":
             metode = "Tunai"
             break
+
+        elif pilihan == "0":
+            print("Pengajuan pembayaran dibatalkan.")
+            return
+
         else:
-            print("Pilihan tidak valid! Silakan pilih 1 atau 2.")
+            print("[GAGAL] Pilihan tidak valid. Pilih 1, 2, atau 0.")
 
     print("\n========== KONFIRMASI PEMBAYARAN ==========")
-    print(f"ID Pembayaran : {pembayaran_dipilih['id_pembayaran']}")
+    print(f"ID Pembayaran : {pembayaran_dipilih.get('id_pembayaran', '-')}")
+    print(f"Periode       : {pembayaran_dipilih.get('bulan', '-')}")
     print(f"Metode        : {metode}")
-    print(f"Jumlah        : {format_rupiah(pembayaran_dipilih['jumlah_bayar'])}")
+    print(
+        f"Jumlah        : "
+        f"{format_rupiah(pembayaran_dipilih.get('jumlah_bayar', ''))}"
+    )
+    print("===========================================")
 
-    konfirmasi = input("\nAjukan pembayaran sekarang? (y/n): ").strip().lower()
-
-    if konfirmasi == "y":
-        pembayaran_dipilih["metode_pembayaran"] = metode
-        pembayaran_dipilih["tanggal_bayar"] = datetime.now().strftime("%Y-%m-%d")
-        pembayaran_dipilih["status"] = "Menunggu Verifikasi"
-
-        if simpan_pembayaran(data):
-            print("\nPengajuan pembayaran berhasil!")
-            print("Status: Menunggu Verifikasi")
-            print("Silakan tunggu konfirmasi dari pemilik kos.")
-
-    elif konfirmasi == "n":
+    if not konfirmasi("\nAjukan pembayaran sekarang? (y/n): "):
         print("\nPengajuan pembayaran dibatalkan.")
+        return
+
+    # Simpan data lama untuk pemulihan jika penyimpanan gagal.
+    status_lama = pembayaran_dipilih.get("status", "")
+    tanggal_lama = pembayaran_dipilih.get("tanggal_bayar", "")
+    metode_lama = pembayaran_dipilih.get("metode_pembayaran", "")
+
+    pembayaran_dipilih["metode_pembayaran"] = metode
+    pembayaran_dipilih["tanggal_bayar"] = datetime.now().strftime("%Y-%m-%d")
+    pembayaran_dipilih["status"] = "Menunggu Verifikasi"
+
+    if simpan_pembayaran(data):
+        print("\n[SUKSES] Pengajuan pembayaran berhasil!")
+        print("Status: Menunggu Verifikasi")
+        print("Silakan tunggu konfirmasi dari pemilik kos.")
 
     else:
-        print("\nPilihan tidak valid. Pengajuan dibatalkan.")
+        pembayaran_dipilih["status"] = status_lama
+        pembayaran_dipilih["tanggal_bayar"] = tanggal_lama
+        pembayaran_dipilih["metode_pembayaran"] = metode_lama
+
+        print("\n[GAGAL] Pengajuan pembayaran tidak dapat disimpan.")
+        print("Silakan coba kembali nanti.")
 
 
 def menu_pembayaran(id_penghuni):
@@ -173,7 +232,7 @@ def menu_pembayaran(id_penghuni):
             return
 
         else:
-            print("Pilihan tidak valid!")
+            print("[GAGAL] Pilihan menu tidak valid.")
             input("\nTekan Enter untuk mencoba lagi...")
 
 

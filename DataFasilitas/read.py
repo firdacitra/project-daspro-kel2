@@ -2,169 +2,145 @@
 import csv
 from pathlib import Path
 
-FILE_CSV = Path(__file__).resolve().parent / "fasilitas.csv"
-FILE_PROPERTI = Path(__file__).resolve().parent.parent / "DataProperti" / "properti.csv"
+FOLDER = Path(__file__).resolve().parent
+FILE_CSV = FOLDER / "fasilitas.csv"
+FILE_PROPERTI = FOLDER.parent / "DataProperti" / "properti.csv"
+FILE_KAMAR = FOLDER.parent / "DataKamar" / "kamar.csv"
 
 
-def tampilkan_tabel_fasilitas(data):
-    judul = [
-        "ID Fasilitas",
-        "ID Properti",
-        "Nama Fasilitas",
-        "Lokasi",
-        "Jumlah Unit",
-        "Kondisi",
-        "Status"
-    ]
+def baca_csv(file_path):
+    if not file_path.exists():
+        return []
 
-    baris = []
-
-    for fasilitas in data:
-        baris.append([
-            fasilitas["id_fasilitas"],
-            fasilitas["id_properti"],
-            fasilitas["nama_fasilitas"],
-            fasilitas["lokasi"],
-            fasilitas["jumlah_unit"],
-            fasilitas["kondisi"],
-            fasilitas["status"]
-        ])
-
-    lebar = [len(teks) for teks in judul]
-
-    for isi_baris in baris:
-        for i in range(len(judul)):
-            lebar[i] = max(lebar[i], len(str(isi_baris[i])))
-
-    print()
-    print(" | ".join(
-        judul[i].ljust(lebar[i])
-        for i in range(len(judul))
-    ))
-
-    print("-+-".join("-" * lebar[i] for i in range(len(judul))))
-
-    for isi_baris in baris:
-        print(" | ".join(
-            str(isi_baris[i]).ljust(lebar[i])
-            for i in range(len(judul))
-        ))
+    with open(file_path, "r", newline="", encoding="utf-8") as file:
+        return list(csv.DictReader(file))
 
 
-def tampilkan_tabel_properti():
-    print("\n========== DAFTAR PROPERTI KOS ==========")
+def baca_fasilitas():
+    return baca_csv(FILE_CSV)
 
-    if not FILE_PROPERTI.exists():
-        print("Belum ada data properti.")
-        return
 
-    with open(
-        FILE_PROPERTI, "r", newline="", encoding="utf-8-sig"
-    ) as file:
-        data = list(csv.DictReader(file))
+def baca_properti():
+    return baca_csv(FILE_PROPERTI)
 
+
+def baca_kamar():
+    return baca_csv(FILE_KAMAR)
+
+
+def nama_properti(id_properti):
+    for properti in baca_properti():
+        if properti["id_properti"] == id_properti:
+            return properti["nama_kos"]
+
+    return "Tidak ditemukan"
+
+
+def nomor_kamar(id_kamar):
+    for kamar in baca_kamar():
+        if kamar["id_kamar"] == id_kamar:
+            return kamar["nomor_kamar"]
+
+    return "Tidak ditemukan"
+
+
+def tampilkan_tabel(data):
     if not data:
-        print("Belum ada data properti.")
+        print("\nBelum ada data fasilitas.")
         return
 
-    judul = [
-        "ID Properti",
-        "Nama Kos",
-        "Alamat",
-        "Telepon Pemilik",
-        "Jumlah Lantai"
-    ]
+    print("\n" + "=" * 115)
+    print("                         DATA FASILITAS KOS")
+    print("=" * 115)
 
-    baris = []
+    print(
+        f"{'ID':<8}"
+        f"{'Properti':<23}"
+        f"{'Kamar':<10}"
+        f"{'Nama Fasilitas':<22}"
+        f"{'Jumlah':<10}"
+        f"{'Kondisi':<20}"
+        f"{'Status'}"
+    )
 
-    for properti in data:
-        baris.append([
-            properti["id_properti"],
-            properti["nama_kos"],
-            properti["alamat"],
-            properti["telepon_pemilik"],
-            properti["jumlah_lantai"]
-        ])
+    print("-" * 115)
 
-    lebar = [len(teks) for teks in judul]
+    for item in data:
+        print(
+            f"{item['id_fasilitas']:<8}"
+            f"{nama_properti(item['id_properti']):<23}"
+            f"{nomor_kamar(item['id_kamar']):<10}"
+            f"{item['nama_fasilitas']:<22}"
+            f"{item['jumlah_unit']:<10}"
+            f"{item['kondisi']:<20}"
+            f"{item['status']}"
+        )
 
-    for isi_baris in baris:
-        for i in range(len(judul)):
-            lebar[i] = max(lebar[i], len(str(isi_baris[i])))
-
-    print()
-    print(" | ".join(
-        judul[i].ljust(lebar[i])
-        for i in range(len(judul))
-    ))
-
-    print("-+-".join("-" * lebar[i] for i in range(len(judul))))
-
-    for isi_baris in baris:
-        print(" | ".join(
-            str(isi_baris[i]).ljust(lebar[i])
-            for i in range(len(judul))
-        ))
-
-    print(f"\nTotal properti: {len(data)}")
+    print("=" * 115)
 
 
 def tampilkan_fasilitas():
     while True:
-        print("\n========== DAFTAR FASILITAS ==========")
-        print("1. Semua Fasilitas")
-        print("2. Fasilitas Berdasarkan Properti")
+        print("\n" + "=" * 50)
+        print("              LIHAT DATA FASILITAS")
+        print("=" * 50)
+        print("1. Lihat Semua Fasilitas")
+        print("2. Lihat Berdasarkan Properti")
         print("0. Kembali")
+        print("=" * 50)
 
-        pilihan = input("\nPilih menu (Enter untuk kembali): ").strip()
-
-        if pilihan == "0" or pilihan == "":
-            print("Kembali ke menu fasilitas...")
-            return
-
-        if not FILE_CSV.exists():
-            print("Belum ada data fasilitas.")
-            return
-
-        with open(
-            FILE_CSV, "r", newline="", encoding="utf-8-sig"
-        ) as file:
-            data = list(csv.DictReader(file))
-
-        if not data:
-            print("Belum ada data fasilitas.")
-            return
+        pilihan = input("Pilih menu: ").strip()
 
         if pilihan == "1":
-            print("\n========== SEMUA DATA FASILITAS ==========")
-
-            tampilkan_tabel_fasilitas(data)
-            print(f"\nTotal fasilitas: {len(data)}")
+            data = baca_fasilitas()
+            tampilkan_tabel(data)
 
         elif pilihan == "2":
-            tampilkan_tabel_properti()
+            data_properti = baca_properti()
+
+            if not data_properti:
+                print("\nData properti belum tersedia.")
+                continue
+
+            print("\nDAFTAR PROPERTI")
+            print("-" * 50)
+
+            for properti in data_properti:
+                print(
+                    f"{properti['id_properti']} - "
+                    f"{properti['nama_kos']}"
+                )
 
             id_properti = input(
-                "\nMasukkan ID Properti (Enter untuk kembali): "
-            ).strip().upper()
+                "\nMasukkan ID properti (0 untuk batal): "
+            ).strip()
 
-            if not id_properti:
+            if id_properti == "0":
+                continue
+
+            properti_ditemukan = any(
+                p["id_properti"].upper() == id_properti.upper()
+                for p in data_properti
+            )
+
+            if not properti_ditemukan:
+                print("ID properti tidak ditemukan.")
                 continue
 
             hasil = [
-                fasilitas for fasilitas in data
-                if fasilitas["id_properti"].upper() == id_properti
+                item for item in baca_fasilitas()
+                if item["id_properti"].upper() == id_properti.upper()
             ]
 
-            if not hasil:
-                print("\nTidak ada fasilitas untuk properti tersebut!")
-            else:
-                print(f"\n========== FASILITAS PROPERTI {id_properti} ==========")
-                tampilkan_tabel_fasilitas(hasil)
-                print(f"\nTotal fasilitas: {len(hasil)}")
+            tampilkan_tabel(hasil)
+
+        elif pilihan == "0":
+            break
 
         else:
-            print("Pilihan tidak valid!")
+            print("Pilihan tidak valid. Silakan coba lagi.")
+
+        input("\nTekan Enter untuk kembali...")
 
 
 if __name__ == "__main__":
