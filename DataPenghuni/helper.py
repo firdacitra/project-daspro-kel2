@@ -1,13 +1,13 @@
+
 import csv
-import os
+from pathlib import Path
 from datetime import datetime
 
-FOLDER = os.path.dirname(os.path.abspath(__file__))
+FOLDER = Path(__file__).resolve().parent
 
-FILE_PENGHUNI = os.path.join(FOLDER, "data_penghuni.csv")
-FILE_KAMAR = os.path.join(
-    os.path.dirname(FOLDER), "DataKamar", "kamar.csv"
-)
+FILE_PENGHUNI = FOLDER / "data_penghuni.csv"
+FILE_KAMAR = FOLDER.parent / "DataKamar" / "kamar.csv"
+FILE_PROPERTI = FOLDER.parent / "DataProperti" / "properti.csv"
 
 KOLOM_PENGHUNI = [
     "id_penghuni",
@@ -16,22 +16,36 @@ KOLOM_PENGHUNI = [
     "ktp",
     "jenis_kelamin",
     "alamat_asal",
+    "id_properti",
     "no_kamar",
     "tanggal_masuk",
     "tanggal_keluar",
     "status"
 ]
 
+KOLOM_KAMAR = [
+    "id_kamar",
+    "id_properti",
+    "nomor_kamar",
+    "tipe_kamar",
+    "harga_sewa",
+    "status_ketersediaan"
+]
 
-def siapkan_file():
-    if not os.path.exists(FILE_PENGHUNI):
+
+# ==============================
+# BACA DAN SIMPAN PENGHUNI
+# ==============================
+
+def baca_penghuni():
+    if not FILE_PENGHUNI.exists():
+        FILE_PENGHUNI.parent.mkdir(parents=True, exist_ok=True)
+
         with open(FILE_PENGHUNI, "w", newline="", encoding="utf-8") as file:
             writer = csv.DictWriter(file, fieldnames=KOLOM_PENGHUNI)
             writer.writeheader()
 
-
-def baca_penghuni():
-    siapkan_file()
+        return []
 
     with open(FILE_PENGHUNI, "r", newline="", encoding="utf-8") as file:
         return list(csv.DictReader(file))
@@ -39,13 +53,21 @@ def baca_penghuni():
 
 def simpan_penghuni(data):
     with open(FILE_PENGHUNI, "w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=KOLOM_PENGHUNI)
+        writer = csv.DictWriter(
+            file,
+            fieldnames=KOLOM_PENGHUNI,
+            extrasaction="ignore"
+        )
         writer.writeheader()
         writer.writerows(data)
 
 
+# ==============================
+# BACA DAN SIMPAN KAMAR
+# ==============================
+
 def baca_kamar():
-    if not os.path.exists(FILE_KAMAR):
+    if not FILE_KAMAR.exists():
         return []
 
     with open(FILE_KAMAR, "r", newline="", encoding="utf-8") as file:
@@ -53,72 +75,90 @@ def baca_kamar():
 
 
 def simpan_kamar(data):
-    if not data:
-        return
-
-    kolom = list(data[0].keys())
-
     with open(FILE_KAMAR, "w", newline="", encoding="utf-8") as file:
-        writer = csv.DictWriter(file, fieldnames=kolom)
+        writer = csv.DictWriter(
+            file,
+            fieldnames=KOLOM_KAMAR,
+            extrasaction="ignore"
+        )
         writer.writeheader()
         writer.writerows(data)
 
 
-def ubah_status_kamar(no_kamar, status):
-    data_kamar = baca_kamar()
+def ubah_status_kamar(no_kamar, id_properti, status):
+    data = baca_kamar()
 
-    for kamar in data_kamar:
-        if kamar["nomor_kamar"].strip().lower() == no_kamar.strip().lower():
+    for kamar in data:
+        if (
+            kamar.get("nomor_kamar", "").strip().lower() == no_kamar.strip().lower()
+            and kamar.get("id_properti", "").strip().lower() == id_properti.strip().lower()
+        ):
             kamar["status_ketersediaan"] = status
-            simpan_kamar(data_kamar)
+            simpan_kamar(data)
             return True
 
     return False
 
 
-def kamar_tersedia(no_kamar):
-    data_kamar = baca_kamar()
-
-    for kamar in data_kamar:
-        if kamar["nomor_kamar"].strip().lower() == no_kamar.strip().lower():
-            return kamar["status_ketersediaan"].strip().lower() == "tersedia"
+def kamar_tersedia(no_kamar, id_properti):
+    for kamar in baca_kamar():
+        if (
+            kamar.get("nomor_kamar", "").strip().lower() == no_kamar.strip().lower()
+            and kamar.get("id_properti", "").strip().lower() == id_properti.strip().lower()
+            and kamar.get("status_ketersediaan", "").strip().lower() == "tersedia"
+        ):
+            return True
 
     return False
 
 
-def kamar_terdaftar(no_kamar):
-    data_kamar = baca_kamar()
+# ==============================
+# DATA PROPERTI
+# ==============================
 
-    return any(
-        kamar["nomor_kamar"].strip().lower() == no_kamar.strip().lower()
-        for kamar in data_kamar
-    )
+def baca_properti():
+    if not FILE_PROPERTI.exists():
+        return []
 
+    with open(FILE_PROPERTI, "r", newline="", encoding="utf-8") as file:
+        return list(csv.DictReader(file))
+
+
+# ==============================
+# GENERATE ID
+# ==============================
 
 def generate_id():
-    data = baca_penghuni()
-    nomor = 1
+    nomor_terbesar = 0
 
-    for penghuni in data:
-        id_penghuni = penghuni["id_penghuni"]
+    for penghuni in baca_penghuni():
+        id_penghuni = penghuni.get("id_penghuni", "").strip()
 
         if id_penghuni.startswith("PG"):
             try:
-                angka = int(id_penghuni[2:])
-                nomor = max(nomor, angka + 1)
+                nomor = int(id_penghuni[2:])
+                nomor_terbesar = max(nomor_terbesar, nomor)
             except ValueError:
-                pass
+                continue
 
-    return f"PG{nomor:03d}"
+    return f"PG{nomor_terbesar + 1:03d}"
 
+
+# ==============================
+# VALIDASI TANGGAL
+# ==============================
 
 def tanggal_valid(tanggal):
     try:
         datetime.strptime(tanggal, "%Y-%m-%d")
         return True
-    except ValueError:
+    except (ValueError, TypeError):
         return False
 
+
+# ==============================
+# TAMPILKAN TABEL
+# ==============================
 
 def tampilkan_tabel_penghuni(data):
     print("\n" + "=" * 145)
@@ -126,7 +166,8 @@ def tampilkan_tabel_penghuni(data):
     print("=" * 145)
 
     if not data:
-        print("Data penghuni masih kosong.")
+        print("Data penghuni tidak ditemukan.")
+        print("=" * 145)
         return
 
     print(
@@ -135,7 +176,8 @@ def tampilkan_tabel_penghuni(data):
         f"{'NO HP':<16}"
         f"{'NO KTP':<20}"
         f"{'JK':<12}"
-        f"{'NO KAMAR':<12}"
+        f"{'PROPERTI':<13}"
+        f"{'KAMAR':<10}"
         f"{'TGL MASUK':<13}"
         f"{'TGL KELUAR':<13}"
         f"{'STATUS':<12}"
@@ -145,16 +187,17 @@ def tampilkan_tabel_penghuni(data):
 
     for p in data:
         print(
-            f"{p['id_penghuni']:<9}"
-            f"{p['nama'][:18]:<20}"
-            f"{p['no_hp']:<16}"
-            f"{p['ktp']:<20}"
-            f"{p['jenis_kelamin'][:10]:<12}"
-            f"{p['no_kamar']:<12}"
-            f"{p['tanggal_masuk']:<13}"
-            f"{(p['tanggal_keluar'] or '-'):<13}"
-            f"{p['status']:<12}"
+            f"{p.get('id_penghuni', ''):<9}"
+            f"{p.get('nama', '')[:18]:<20}"
+            f"{p.get('no_hp', ''):<16}"
+            f"{p.get('ktp', ''):<20}"
+            f"{p.get('jenis_kelamin', '')[:10]:<12}"
+            f"{p.get('id_properti', ''):<13}"
+            f"{p.get('no_kamar', ''):<10}"
+            f"{p.get('tanggal_masuk', ''):<13}"
+            f"{p.get('tanggal_keluar') or '-':<13}"
+            f"{p.get('status', ''):<12}"
         )
 
     print("=" * 145)
-    print(f"Total data penghuni: {len(data)}")
+    print(f"Total data: {len(data)}")

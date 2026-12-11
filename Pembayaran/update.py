@@ -1,6 +1,7 @@
 
 from datetime import datetime
 
+from Pembayaran import pembayaran
 from helper import baca_pembayaran, simpan_pembayaran
 from read import tampilkan_tabel_pembayaran
 
@@ -122,96 +123,10 @@ def ubah_pembayaran():
             continue
 
         # Mengubah status pembayaran
-        print("\nStatus Pembayaran:")
-        print("1. Belum Lunas")
-        print("2. Menunggu Verifikasi")
-        print("3. Lunas")
-
-        status = {
-            "1": "Belum Lunas",
-            "2": "Menunggu Verifikasi",
-            "3": "Lunas"
-        }
-
-        while True:
-            pilihan_status = input(
-                f"Pilih status [{pembayaran['status']}]: "
-            ).strip()
-
-            if not pilihan_status:
-                status_baru = pembayaran["status"]
-                break
-
-            if pilihan_status in status:
-                status_baru = status[pilihan_status]
-                break
-
-            print("Pilihan status tidak valid!")
-
-        perubahan["status"] = status_baru
-
-        # Jika belum lunas, metode dan tanggal dikosongkan
-        if status_baru == "Belum Lunas":
-            perubahan["metode_pembayaran"] = ""
-            perubahan["tanggal_bayar"] = ""
-
-        else:
-            # Metode pembayaran
-            if status_baru == "Menunggu Verifikasi":
-                print("\nMetode Pembayaran: Transfer")
-                metode_baru = "Transfer"
-
-            else:
-                print("\nMetode Pembayaran:")
-                print("1. Transfer")
-                print("2. Tunai")
-
-                metode_lama = pembayaran["metode_pembayaran"]
-
-                while True:
-                    pilihan_metode = input(
-                        f"Pilih metode [{metode_lama or '-'}]: "
-                    ).strip()
-
-                    if not pilihan_metode:
-                        if metode_lama in ["Transfer", "Tunai"]:
-                            metode_baru = metode_lama
-                            break
-
-                        print("Metode pembayaran harus dipilih!")
-                        continue
-
-                    if pilihan_metode == "1":
-                        metode_baru = "Transfer"
-                        break
-                    elif pilihan_metode == "2":
-                        metode_baru = "Tunai"
-                        break
-                    else:
-                        print("Pilihan metode tidak valid!")
-
-            perubahan["metode_pembayaran"] = metode_baru
-
-            # Tanggal pembayaran
-            while True:
-                tanggal = input(
-                    f"Tanggal bayar YYYY-MM-DD "
-                    f"[{pembayaran['tanggal_bayar'] or '-'}]: "
-                ).strip()
-
-                if not tanggal:
-                    tanggal = pembayaran["tanggal_bayar"]
-
-                if not tanggal:
-                    print("Tanggal pembayaran wajib diisi!")
-                    continue
-
-                try:
-                    datetime.strptime(tanggal, "%Y-%m-%d")
-                    perubahan["tanggal_bayar"] = tanggal
-                    break
-                except ValueError:
-                    print("Format tanggal salah! Gunakan YYYY-MM-DD.")
+        # Status tidak bisa diubah melalui menu ubah pembayaran
+        perubahan["status"] = pembayaran["status"]
+        perubahan["metode_pembayaran"] = pembayaran["metode_pembayaran"]
+        perubahan["tanggal_bayar"] = pembayaran["tanggal_bayar"]
 
         # Menampilkan perubahan
         print("\n========== KONFIRMASI PERUBAHAN ==========")

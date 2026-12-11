@@ -2,6 +2,7 @@ from create import tambah_pembayaran
 from read import lihat_pembayaran
 from update import ubah_pembayaran
 from delete import hapus_pembayaran
+from verifikasi import verifikasi_pembayaran
 
 
 def menu_pembayaran():
@@ -13,6 +14,7 @@ def menu_pembayaran():
         print("2. Lihat Data Pembayaran")
         print("3. Ubah Pembayaran")
         print("4. Hapus Pembayaran")
+        print("5. Verifikasi Pembayaran")
         print("0. Kembali ke Dashboard")
         print("================================")
 
@@ -29,6 +31,9 @@ def menu_pembayaran():
 
         elif pilihan == "4":
             hapus_pembayaran()
+
+        elif pilihan == "5":
+            verifikasi_pembayaran()
 
         elif pilihan == "0":
             print("Kembali ke Dashboard...")

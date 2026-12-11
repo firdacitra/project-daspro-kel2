@@ -134,7 +134,7 @@ def bayar_tagihan(id_penghuni):
 
     if konfirmasi == "y":
         pembayaran_dipilih["metode_pembayaran"] = metode
-        pembayaran_dipilih["tanggal_bayar"] = datetime.now().strftime("%d-%m-%Y")
+        pembayaran_dipilih["tanggal_bayar"] = datetime.now().strftime("%Y-%m-%d")
         pembayaran_dipilih["status"] = "Menunggu Verifikasi"
 
         if simpan_pembayaran(data):

@@ -1,2 +1,3 @@
 id_pembayaran,id_penghuni,nama_penghuni,no_kamar,jumlah_bayar,bulan,tanggal_bayar,metode_pembayaran,status
 PB001,PG001,Firda Citra A,1,700000,Desember 2026,2026-10-10,Transfer,Lunas
+PB002,PG001,Firda Citra A,1,700000,Februari 2026,2026-12-11,Tunai,Menunggu Verifikasi

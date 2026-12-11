@@ -95,7 +95,7 @@ def dashboard():
         pilihan = input("Pilih menu: ").strip()
 
         if pilihan == "1":
-            jalankan_modul("DataPenghuni", "sistem_penghuni_kamar.py")
+            jalankan_modul("DataPenghuni", "menu_penghuni.py")
 
         elif pilihan == "2":
             jalankan_modul("DataKamar", "menu_kamar.py")

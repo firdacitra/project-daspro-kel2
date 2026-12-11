@@ -1,3 +1,4 @@
+
 from create import tambah_penghuni
 from read import tampilkan_penghuni
 from update import ubah_penghuni
@@ -6,15 +7,15 @@ from delete import hapus_penghuni
 
 def menu_penghuni():
     while True:
-        print("\n================================")
-        print("       DATA PENGHUNI KOS")
-        print("================================")
+        print("\n======================================")
+        print("           DATA PENGHUNI KOS")
+        print("======================================")
         print("1. Tambah Data Penghuni")
         print("2. Lihat Data Penghuni")
         print("3. Ubah Data Penghuni")
-        print("4. Hapus Data Penghuni")
+        print("4. Nonaktifkan Penghuni")
         print("0. Kembali ke Dashboard")
-        print("================================")
+        print("======================================")
 
         pilihan = input("Pilih menu: ").strip()
 
@@ -32,12 +33,11 @@ def menu_penghuni():
 
         elif pilihan == "0":
             print("Kembali ke Dashboard...")
-            break
+            return
 
         else:
-            print("Pilihan tidak valid!")
-
-        input("\nTekan Enter untuk melanjutkan...")
+            print("[GAGAL] Pilihan tidak valid.")
+            input("\nTekan Enter untuk mencoba lagi...")
 
 
 if __name__ == "__main__":

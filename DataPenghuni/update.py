@@ -1,264 +1,172 @@
 
-from datetime import datetime
-
-from helper import (
+from DataPenghuni.helper import (
     baca_penghuni,
     simpan_penghuni,
+    baca_properti,
+    baca_kamar,
     kamar_tersedia,
     ubah_status_kamar,
-    tanggal_valid,
     tampilkan_tabel_penghuni
 )
 
 
 def ubah_penghuni():
-    data = baca_penghuni()
+    while True:
+        data = baca_penghuni()
 
-    print("\n========== UBAH DATA PENGHUNI ==========")
+        print("\n========== UBAH DATA PENGHUNI ==========")
+        tampilkan_tabel_penghuni(data)
 
-    if not data:
-        print("Belum ada data penghuni.")
-        return
+        if not data:
+            input("\nTekan Enter untuk kembali...")
+            return
 
-    tampilkan_tabel_penghuni(data)
+        id_cari = input(
+            "\nMasukkan ID penghuni (0 untuk kembali): "
+        ).strip()
 
-    cari = input(
-        "\nMasukkan ID atau nama penghuni yang ingin diubah: "
-    ).strip()
-
-    if not cari:
-        print("Pencarian tidak boleh kosong!")
-        return
-
-    hasil = [
-        p for p in data
-        if p["id_penghuni"].lower() == cari.lower()
-        or cari.lower() in p["nama"].lower()
-    ]
-
-    if not hasil:
-        print("\nData penghuni tidak ditemukan!")
-        return
-
-    if len(hasil) > 1:
-        print("\nDitemukan beberapa data penghuni:")
-        tampilkan_tabel_penghuni(hasil)
-
-        id_penghuni = input(
-            "\nMasukkan ID penghuni yang ingin diubah: "
-        ).strip().upper()
+        if id_cari == "0":
+            return
 
         penghuni = next(
-            (p for p in hasil if p["id_penghuni"] == id_penghuni),
+            (
+                p for p in data
+                if p.get("id_penghuni", "").lower() == id_cari.lower()
+            ),
             None
         )
 
         if penghuni is None:
-            print("ID penghuni tidak sesuai dengan hasil pencarian!")
-            return
-    else:
-        penghuni = hasil[0]
+            print("[GAGAL] ID penghuni tidak ditemukan.")
+            continue
 
-    print("\nData ditemukan!")
-    print("Kosongkan input jika tidak ingin mengubah data.")
+        if penghuni.get("status", "").lower() != "aktif":
+            print("[GAGAL] Penghuni tidak aktif tidak dapat diubah.")
+            continue
 
-    # Salin data lama agar tidak berubah sebelum validasi selesai
-    perubahan = penghuni.copy()
+        print("\nKosongkan input jika tidak ingin mengubah data.")
 
-    # Input nama
-    while True:
         nama = input(f"Nama [{penghuni['nama']}]: ").strip()
+        no_hp = input(f"No HP [{penghuni['no_hp']}]: ").strip()
+        alamat = input(f"Alamat asal [{penghuni['alamat_asal']}]: ").strip()
 
-        if not nama or nama:
-            perubahan["nama"] = nama if nama else penghuni["nama"]
-            break
+        if nama:
+            penghuni["nama"] = nama
 
-    # Input nomor HP
-    while True:
-        no_hp = input(f"No. HP [{penghuni['no_hp']}]: ").strip()
-
-        if not no_hp:
-            perubahan["no_hp"] = penghuni["no_hp"]
-            break
-        elif not no_hp.isdigit():
-            print("Nomor HP harus berupa angka!")
-        elif len(no_hp) > 15:
-            print("Nomor HP maksimal 15 digit!")
-        else:
-            perubahan["no_hp"] = no_hp
-            break
-
-    # Input nomor KTP
-    while True:
-        ktp = input(f"No. KTP [{penghuni['ktp']}]: ").strip()
-
-        if not ktp:
-            perubahan["ktp"] = penghuni["ktp"]
-            break
-        elif not ktp.isdigit() or len(ktp) != 16:
-            print("Nomor KTP harus terdiri dari 16 digit!")
-        elif any(
-            p["ktp"] == ktp
-            and p["id_penghuni"] != penghuni["id_penghuni"]
-            for p in data
-        ):
-            print("Nomor KTP sudah digunakan!")
-        else:
-            perubahan["ktp"] = ktp
-            break
-
-    # Input jenis kelamin
-    while True:
-        jk = input(
-            f"Jenis kelamin [{penghuni['jenis_kelamin']}] (L/P): "
-        ).strip().upper()
-
-        if not jk:
-            perubahan["jenis_kelamin"] = penghuni["jenis_kelamin"]
-            break
-        elif jk not in ["L", "P"]:
-            print("Jenis kelamin hanya boleh L atau P!")
-        else:
-            perubahan["jenis_kelamin"] = (
-                "Laki-laki" if jk == "L" else "Perempuan"
-            )
-            break
-
-    # Input alamat
-    while True:
-        alamat = input(
-            f"Alamat asal [{penghuni['alamat_asal']}]: "
-        ).strip()
+        if no_hp:
+            if not no_hp.isdigit() or len(no_hp) > 15:
+                print("[GAGAL] Nomor HP tidak valid.")
+                continue
+            penghuni["no_hp"] = no_hp
 
         if alamat:
-            perubahan["alamat_asal"] = alamat
-            break
-        else:
-            perubahan["alamat_asal"] = penghuni["alamat_asal"]
-            break
+            penghuni["alamat_asal"] = alamat
 
-    # Input tanggal masuk
-    while True:
-        tanggal_masuk = input(
-            f"Tanggal masuk [{penghuni['tanggal_masuk']}]: "
-        ).strip()
+        ktp = input(f"No KTP [{penghuni['ktp']}]: ").strip()
 
-        if not tanggal_masuk:
-            perubahan["tanggal_masuk"] = penghuni["tanggal_masuk"]
-            break
-        elif not tanggal_valid(tanggal_masuk):
-            print("Format tanggal masuk harus YYYY-MM-DD!")
-        else:
-            perubahan["tanggal_masuk"] = tanggal_masuk
-            break
+        if ktp:
+            if not ktp.isdigit() or len(ktp) != 16:
+                print("[GAGAL] Nomor KTP harus 16 digit.")
+                continue
 
-    # Input status
-    while True:
-        status = input(
-            f"Status (Aktif/Tidak Aktif) [{penghuni['status']}]: "
-        ).strip().lower()
-
-        if not status:
-            perubahan["status"] = penghuni["status"]
-            break
-        elif status not in ["aktif", "tidak aktif"]:
-            print("Status hanya boleh Aktif atau Tidak Aktif!")
-        else:
-            perubahan["status"] = (
-                "Aktif" if status == "aktif" else "Tidak Aktif"
+            duplikat = any(
+                p.get("ktp", "") == ktp
+                and p.get("id_penghuni") != penghuni["id_penghuni"]
+                for p in data
             )
-            break
 
-    status_lama = penghuni["status"]
-    status_baru = perubahan["status"]
-
-    # Input nomor kamar jika status aktif
-    kamar_lama = penghuni["no_kamar"]
-
-    if status_baru == "Aktif":
-        while True:
-            no_kamar = input(
-                f"No. kamar [{kamar_lama}]: "
-            ).strip()
-
-            kamar_baru = no_kamar if no_kamar else kamar_lama
-
-            # Jika kamar tidak berubah dan penghuni masih aktif
-            if (
-                status_lama == "Aktif"
-                and kamar_baru.lower() == kamar_lama.lower()
-            ):
-                perubahan["no_kamar"] = kamar_baru
-                break
-
-            if not kamar_tersedia(kamar_baru):
-                print("Kamar tidak ditemukan atau tidak tersedia!")
+            if duplikat:
+                print("[GAGAL] Nomor KTP sudah digunakan.")
                 continue
 
-            perubahan["no_kamar"] = kamar_baru
-            break
-    else:
-        perubahan["no_kamar"] = kamar_lama
+            penghuni["ktp"] = ktp
 
-    # Input dan validasi tanggal keluar
-    if status_baru == "Tidak Aktif":
-        while True:
-            tanggal_keluar = input(
-                f"Tanggal keluar [{penghuni['tanggal_keluar']}]: "
-            ).strip()
+        jk = input(
+            f"Jenis kelamin (L/P) [{penghuni['jenis_kelamin']}]: "
+        ).strip().upper()
 
-            if not tanggal_keluar:
-                tanggal_keluar = penghuni["tanggal_keluar"]
-
-            if not tanggal_keluar:
-                print("Tanggal keluar wajib diisi!")
+        if jk:
+            if jk not in ["L", "P"]:
+                print("[GAGAL] Masukkan L atau P.")
                 continue
 
-            if not tanggal_valid(tanggal_keluar):
-                print("Format tanggal keluar harus YYYY-MM-DD!")
+            penghuni["jenis_kelamin"] = (
+                "Laki-laki" if jk == "L" else "Perempuan"
+            )
+
+        print("\nApakah ingin memindahkan kamar?")
+        pindah = input("Pindah kamar? (y/n): ").strip().lower()
+
+        if pindah == "y":
+            properti_list = baca_properti()
+
+            if not properti_list:
+                print("[GAGAL] Belum ada properti.")
                 continue
 
-            masuk = datetime.strptime(
-                perubahan["tanggal_masuk"], "%Y-%m-%d"
-            ).date()
+            print("\n========== DAFTAR PROPERTI ==========")
+            for p in properti_list:
+                print(f"{p['id_properti']} - {p['nama_kos']}")
 
-            keluar = datetime.strptime(
-                tanggal_keluar, "%Y-%m-%d"
-            ).date()
+            id_properti = input("\nPilih ID properti: ").strip()
 
-            if keluar <= masuk:
+            properti = next(
+                (
+                    p for p in properti_list
+                    if p["id_properti"].lower() == id_properti.lower()
+                ),
+                None
+            )
+
+            if properti is None:
+                print("[GAGAL] Properti tidak ditemukan.")
+                continue
+
+            kamar_list = [
+                k for k in baca_kamar()
+                if k.get("id_properti", "").lower() == id_properti.lower()
+            ]
+
+            print("\n========== DAFTAR KAMAR ==========")
+
+            for k in kamar_list:
                 print(
-                    "Tanggal keluar harus lebih besar "
-                    "dari tanggal masuk!"
+                    f"{k['nomor_kamar']} - "
+                    f"{k['tipe_kamar']} - "
+                    f"{k['status_ketersediaan']}"
                 )
+
+            no_kamar = input("\nNomor kamar baru: ").strip()
+
+            kamar_lama = penghuni["no_kamar"]
+            properti_lama = penghuni["id_properti"]
+
+            kamar_sama = (
+                no_kamar.lower() == kamar_lama.lower()
+                and id_properti.lower() == properti_lama.lower()
+            )
+
+            if not kamar_sama and not kamar_tersedia(no_kamar, id_properti):
+                print("[GAGAL] Kamar tidak tersedia.")
                 continue
 
-            perubahan["tanggal_keluar"] = tanggal_keluar
-            break
-    else:
-        perubahan["tanggal_keluar"] = ""
+            penghuni["id_properti"] = id_properti
+            penghuni["no_kamar"] = no_kamar
 
-    # Simpan perubahan setelah semua validasi berhasil
-    penghuni.update(perubahan)
+            if not kamar_sama:
+                ubah_status_kamar(
+                    kamar_lama, properti_lama, "Tersedia"
+                )
+                ubah_status_kamar(
+                    no_kamar, id_properti, "Terisi"
+                )
 
-    # Perbarui status kamar
-    kamar_baru = perubahan["no_kamar"]
+        simpan_penghuni(data)
 
-    if status_lama == "Aktif":
-        if status_baru == "Tidak Aktif":
-            ubah_status_kamar(kamar_lama, "Tersedia")
+        print("\n[SUKSES] Data penghuni berhasil diperbarui.")
+        tampilkan_tabel_penghuni([penghuni])
 
-        elif kamar_baru.lower() != kamar_lama.lower():
-            ubah_status_kamar(kamar_lama, "Tersedia")
-            ubah_status_kamar(kamar_baru, "Terisi")
+        ulang = input("\nUbah data lainnya? (y/n): ").strip().lower()
 
-    elif status_baru == "Aktif":
-        ubah_status_kamar(kamar_baru, "Terisi")
-
-    simpan_penghuni(data)
-
-    print("\nData penghuni berhasil diperbarui!")
-
-
-if __name__ == "__main__":
-    ubah_penghuni()
+        if ulang != "y":
+            return

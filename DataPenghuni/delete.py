@@ -1,5 +1,7 @@
 
-from helper import (
+from datetime import datetime
+
+from DataPenghuni.helper import (
     baca_penghuni,
     simpan_penghuni,
     ubah_status_kamar,
@@ -9,113 +11,90 @@ from helper import (
 
 
 def hapus_penghuni():
-    data = baca_penghuni()
+    while True:
+        data = baca_penghuni()
 
-    print("\n========== HAPUS DATA PENGHUNI ==========")
+        print("\n========== NONAKTIFKAN PENGHUNI ==========")
+        tampilkan_tabel_penghuni(data)
 
-    if not data:
-        print("Belum ada data penghuni.")
-        return
+        if not data:
+            input("\nTekan Enter untuk kembali...")
+            return
 
-    # Tampilkan tabel penghuni
-    tampilkan_tabel_penghuni(data)
+        id_cari = input(
+            "\nMasukkan ID penghuni (0 untuk kembali): "
+        ).strip()
 
-    # Cari berdasarkan ID atau nama
-    cari = input(
-        "\nMasukkan ID atau nama penghuni yang ingin dihapus: "
-    ).strip()
-
-    if not cari:
-        print("Pencarian tidak boleh kosong!")
-        return
-
-    hasil = [
-        p for p in data
-        if p["id_penghuni"].lower() == cari.lower()
-        or cari.lower() in p["nama"].lower()
-    ]
-
-    if not hasil:
-        print("\nData penghuni tidak ditemukan!")
-        return
-
-    # Jika ditemukan lebih dari satu data
-    if len(hasil) > 1:
-        print("\nDitemukan beberapa data penghuni:")
-        tampilkan_tabel_penghuni(hasil)
-
-        id_penghuni = input(
-            "\nMasukkan ID penghuni yang ingin dihapus: "
-        ).strip().upper()
+        if id_cari == "0":
+            return
 
         penghuni = next(
             (
-                p for p in hasil
-                if p["id_penghuni"] == id_penghuni
+                p for p in data
+                if p.get("id_penghuni", "").lower() == id_cari.lower()
             ),
             None
         )
 
         if penghuni is None:
-            print("ID penghuni tidak sesuai dengan hasil pencarian!")
+            print("[GAGAL] ID penghuni tidak ditemukan.")
+            continue
+
+        if penghuni.get("status", "").lower() != "aktif":
+            print("[GAGAL] Penghuni sudah tidak aktif.")
+            continue
+
+        print("\nData penghuni yang akan dinonaktifkan:")
+        tampilkan_tabel_penghuni([penghuni])
+
+        konfirmasi = input(
+            "\nYakin ingin menonaktifkan penghuni ini? (y/n): "
+        ).strip().lower()
+
+        if konfirmasi != "y":
+            print("Proses dibatalkan.")
+            continue
+
+        while True:
+            tanggal_keluar = input(
+                "Tanggal keluar (YYYY-MM-DD): "
+            ).strip()
+
+            if not tanggal_valid(tanggal_keluar):
+                print("[GAGAL] Format tanggal harus YYYY-MM-DD.")
+                continue
+
+            tanggal_masuk = datetime.strptime(
+                penghuni["tanggal_masuk"], "%Y-%m-%d"
+            ).date()
+
+            tanggal_keluar_date = datetime.strptime(
+                tanggal_keluar, "%Y-%m-%d"
+            ).date()
+
+            if tanggal_keluar_date < tanggal_masuk:
+                print("[GAGAL] Tanggal keluar tidak boleh sebelum tanggal masuk.")
+                continue
+
+            break
+
+        penghuni["tanggal_keluar"] = tanggal_keluar
+        penghuni["status"] = "Tidak Aktif"
+
+        simpan_penghuni(data)
+
+        ubah_status_kamar(
+            penghuni["no_kamar"],
+            penghuni["id_properti"],
+            "Tersedia"
+        )
+
+        print("\n[SUKSES] Penghuni berhasil dinonaktifkan.")
+        print("Status kamar telah diubah menjadi Tersedia.")
+
+        ulang = input(
+            "\nNonaktifkan penghuni lainnya? (y/n): "
+        ).strip().lower()
+
+        if ulang != "y":
             return
-
-    else:
-        penghuni = hasil[0]
-
-    # Cek status penghuni
-    if penghuni["status"] == "Tidak Aktif":
-        print("\nPenghuni ini sudah tidak aktif.")
-        return
-
-    # Tampilkan data yang akan dinonaktifkan
-    print("\n========== DETAIL PENGHUNI ==========")
-    print(f"ID Penghuni : {penghuni['id_penghuni']}")
-    print(f"Nama        : {penghuni['nama']}")
-    print(f"No. HP      : {penghuni['no_hp']}")
-    print(f"No. Kamar   : {penghuni['no_kamar']}")
-    print(f"Status      : {penghuni['status']}")
-
-    # Konfirmasi penonaktifan
-    print("\n----------------------------------------")
-    konfirmasi = input(
-        "Yakin ingin menghapus/menonaktifkan penghuni ini? (y/n): "
-    ).strip().lower()
-
-    if konfirmasi != "y":
-        print("\nProses dibatalkan. Data tidak berubah.")
-        return
-
-    # Input tanggal keluar
-    tanggal_keluar = input(
-        "\nTanggal keluar (YYYY-MM-DD): "
-    ).strip()
-
-    if not tanggal_valid(tanggal_keluar):
-        print("Format tanggal harus YYYY-MM-DD!")
-        return
-
-    # Konfirmasi akhir
-    print("\n----------------------------------------")
-    konfirmasi_akhir = input(
-        "Konfirmasi akhir, lanjutkan proses? (y/n): "
-    ).strip().lower()
-
-    if konfirmasi_akhir != "y":
-        print("\nProses dibatalkan. Data tidak berubah.")
-        return
-
-    # Nonaktifkan penghuni
-    penghuni["status"] = "Tidak Aktif"
-    penghuni["tanggal_keluar"] = tanggal_keluar
-
-    # Ubah status kamar menjadi tersedia
-    ubah_status_kamar(penghuni["no_kamar"], "Tersedia")
-
-    # Simpan perubahan
-    simpan_penghuni(data)
-
-    print("\nPenghuni berhasil dinonaktifkan!")
-    print(f"Nama        : {penghuni['nama']}")
-    print(f"ID Penghuni : {penghuni['id_penghuni']}")
-    print(f"Status      : Tidak Aktif")
