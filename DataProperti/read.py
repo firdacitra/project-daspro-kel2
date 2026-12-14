@@ -45,12 +45,12 @@ def tampilkan_properti():
 
     for properti in data:
         baris.append([
-            properti.get("id_properti", ""),
-            properti.get("nama_kos", ""),
-            properti.get("alamat", ""),
-            properti.get("telepon_pemilik", ""),
-            properti.get("jumlah_lantai", ""),
-            properti.get("deskripsi", "")
+            (properti.get("id_properti") or ""),
+            (properti.get("nama_kos") or ""),
+            (properti.get("alamat") or ""),
+            (properti.get("telepon_pemilik") or ""),
+            (properti.get("jumlah_lantai") or ""),
+            (properti.get("deskripsi") or "")
         ])
 
     lebar = [len(teks) for teks in judul]
