@@ -50,7 +50,10 @@ def baca_pembayaran():
         encoding="utf-8-sig"
     ) as file:
         reader = csv.DictReader(file)
-        return list(reader)
+        return [
+            {kolom: (row.get(kolom) or "") for kolom in KOLOM_PEMBAYARAN}
+            for row in reader
+        ]
 
 
 def simpan_pembayaran(data):
@@ -76,8 +79,8 @@ def generate_id():
     nomor_terbesar = 0
 
     for pembayaran in data:
-        id_pembayaran = pembayaran.get(
-            "id_pembayaran", ""
+        id_pembayaran = (
+            pembayaran.get("id_pembayaran") or ""
         ).strip().upper()
 
         if id_pembayaran.startswith("PB"):

@@ -49,15 +49,15 @@ def tampilkan_tabel_pembayaran(data):
 
     for p in data:
         print(
-            f"{p.get('id_pembayaran', ''):<12}"
-            f"{p.get('id_penghuni', ''):<14}"
-            f"{p.get('nama_penghuni', '')[:18]:<20}"
-            f"{p.get('no_kamar', ''):<10}"
-            f"{format_rupiah(p.get('jumlah_bayar', '')):<16}"
-            f"{p.get('bulan', '')[:18]:<20}"
+            f"{(p.get('id_pembayaran') or ''):<12}"
+            f"{(p.get('id_penghuni') or ''):<14}"
+            f"{(p.get('nama_penghuni') or '')[:18]:<20}"
+            f"{(p.get('no_kamar') or ''):<10}"
+            f"{format_rupiah(p.get('jumlah_bayar') or ''):<16}"
+            f"{(p.get('bulan') or '')[:18]:<20}"
             f"{p.get('tanggal_bayar') or '-':<14}"
             f"{p.get('metode_pembayaran') or '-':<14}"
-            f"{p.get('status', ''):<20}"
+            f"{(p.get('status') or ''):<20}"
         )
 
     print("=" * 135)
@@ -91,7 +91,7 @@ def filter_status(data):
 
         hasil = [
             p for p in data
-            if p.get("status", "").strip().lower()
+            if (p.get("status") or "").strip().lower()
             == status_pilihan.lower()
         ]
 
@@ -116,7 +116,7 @@ def filter_periode(data):
 
         hasil = [
             p for p in data
-            if p.get("bulan", "").strip().lower() == bulan.lower()
+            if (p.get("bulan") or "").strip().lower() == bulan.lower()
         ]
 
         print(f"\nFilter Periode: {bulan}")

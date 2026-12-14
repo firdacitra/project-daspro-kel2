@@ -46,9 +46,9 @@ def pilih_pembayaran(data):
             p for p in data
             if (
                 cari.lower()
-                == p.get("id_pembayaran", "").strip().lower()
+                == (p.get("id_pembayaran") or "").strip().lower()
                 or cari.lower()
-                in p.get("nama_penghuni", "").strip().lower()
+                in (p.get("nama_penghuni") or "").strip().lower()
             )
         ]
 
@@ -74,7 +74,7 @@ def pilih_pembayaran(data):
             pembayaran = next(
                 (
                     p for p in hasil_cari
-                    if p.get("id_pembayaran", "").strip().upper()
+                    if (p.get("id_pembayaran") or "").strip().upper()
                     == id_pilihan
                 ),
                 None
@@ -88,26 +88,27 @@ def pilih_pembayaran(data):
 
 def tampilkan_detail(pembayaran):
     print("\n========== DETAIL PEMBAYARAN ==========")
-    print(f"ID Pembayaran : {pembayaran.get('id_pembayaran', '')}")
-    print(f"Nama Penghuni : {pembayaran.get('nama_penghuni', '')}")
-    print(f"No. Kamar     : {pembayaran.get('no_kamar', '')}")
+    print(f"ID Pembayaran : {pembayaran.get('id_pembayaran') or ''}")
+    print(f"Nama Penghuni : {pembayaran.get('nama_penghuni') or ''}")
+    print(f"No. Kamar     : {pembayaran.get('no_kamar') or ''}")
     print(
         f"Jumlah Tagihan: "
-        f"{format_rupiah(pembayaran.get('jumlah_bayar', ''))}"
+        f"{format_rupiah(pembayaran.get('jumlah_bayar') or '')}"
     )
-    print(f"Periode       : {pembayaran.get('bulan', '')}")
+    print(f"Periode       : {pembayaran.get('bulan') or ''}")
     print(f"Metode        : {pembayaran.get('metode_pembayaran') or '-'}")
     print(f"Tanggal Bayar : {pembayaran.get('tanggal_bayar') or '-'}")
-    print(f"Status        : {pembayaran.get('status', '')}")
+    print(f"Status        : {pembayaran.get('status') or ''}")
     print("=======================================")
 
 
 def periode_sudah_digunakan(data, pembayaran, periode_baru):
     return any(
-        p.get("id_pembayaran", "") != pembayaran.get("id_pembayaran", "")
-        and p.get("id_penghuni", "").strip().upper()
-        == pembayaran.get("id_penghuni", "").strip().upper()
-        and p.get("bulan", "").strip().lower() == periode_baru.lower()
+        (p.get("id_pembayaran") or "").strip()
+        != (pembayaran.get("id_pembayaran") or "").strip()
+        and (p.get("id_penghuni") or "").strip().upper()
+        == (pembayaran.get("id_penghuni") or "").strip().upper()
+        and (p.get("bulan") or "").strip().lower() == periode_baru.lower()
         for p in data
     )
 
@@ -136,7 +137,7 @@ def ubah_pembayaran():
         print("Status, metode, dan tanggal pembayaran tidak dapat diubah di sini.")
 
         while True:
-            periode_lama = pembayaran.get("bulan", "")
+            periode_lama = pembayaran.get("bulan") or ""
 
             periode_baru = input(
                 f"\nPeriode tagihan [{periode_lama}]: "
@@ -164,15 +165,15 @@ def ubah_pembayaran():
 
         else:
             print("\n========== RINGKASAN PERUBAHAN ==========")
-            print(f"ID Pembayaran : {pembayaran.get('id_pembayaran', '')}")
-            print(f"Nama Penghuni : {pembayaran.get('nama_penghuni', '')}")
+            print(f"ID Pembayaran : {pembayaran.get('id_pembayaran') or ''}")
+            print(f"Nama Penghuni : {pembayaran.get('nama_penghuni') or ''}")
             print(f"Periode Lama  : {periode_lama}")
             print(f"Periode Baru  : {periode_baru}")
-            print(f"Status        : {pembayaran.get('status', '')}")
+            print(f"Status        : {pembayaran.get('status') or ''}")
             print("=========================================")
 
             if konfirmasi("\nSimpan perubahan? (y/n): ") == "y":
-                periode_sebelumnya = pembayaran.get("bulan", "")
+                periode_sebelumnya = pembayaran.get("bulan") or ""
                 pembayaran["bulan"] = periode_baru
 
                 try:

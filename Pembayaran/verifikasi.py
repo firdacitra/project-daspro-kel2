@@ -30,18 +30,18 @@ def konfirmasi(pesan):
 
 def tampilkan_detail(pembayaran):
     print("\n========== DETAIL PEMBAYARAN ==========")
-    print(f"ID Pembayaran : {pembayaran.get('id_pembayaran', '')}")
-    print(f"ID Penghuni   : {pembayaran.get('id_penghuni', '')}")
-    print(f"Nama Penghuni : {pembayaran.get('nama_penghuni', '')}")
-    print(f"No. Kamar     : {pembayaran.get('no_kamar', '')}")
+    print(f"ID Pembayaran : {pembayaran.get('id_pembayaran') or ''}")
+    print(f"ID Penghuni   : {pembayaran.get('id_penghuni') or ''}")
+    print(f"Nama Penghuni : {pembayaran.get('nama_penghuni') or ''}")
+    print(f"No. Kamar     : {pembayaran.get('no_kamar') or ''}")
     print(
         f"Jumlah Bayar  : "
-        f"{format_rupiah(pembayaran.get('jumlah_bayar', ''))}"
+        f"{format_rupiah(pembayaran.get('jumlah_bayar') or '')}"
     )
-    print(f"Periode       : {pembayaran.get('bulan', '')}")
+    print(f"Periode       : {pembayaran.get('bulan') or ''}")
     print(f"Tanggal Bayar : {pembayaran.get('tanggal_bayar') or '-'}")
     print(f"Metode Bayar  : {pembayaran.get('metode_pembayaran') or '-'}")
-    print(f"Status        : {pembayaran.get('status', '')}")
+    print(f"Status        : {pembayaran.get('status') or ''}")
     print("========================================")
 
 
@@ -62,7 +62,7 @@ def pilih_pembayaran(data):
         pembayaran = next(
             (
                 p for p in data
-                if p.get("id_pembayaran", "").strip().upper() == id_cari
+                if (p.get("id_pembayaran") or "").strip().upper() == id_cari
             ),
             None
         )
@@ -71,7 +71,7 @@ def pilih_pembayaran(data):
             print("[GAGAL] Data pembayaran tidak ditemukan.")
             continue
 
-        if pembayaran.get("status", "").strip().lower() != "menunggu verifikasi":
+        if (pembayaran.get("status") or "").strip().lower() != "menunggu verifikasi":
             print("[GAGAL] Pembayaran tersebut tidak sedang menunggu verifikasi.")
             continue
 
@@ -86,7 +86,7 @@ def verifikasi_pembayaran():
 
         data_menunggu = [
             p for p in data
-            if p.get("status", "").strip().lower()
+            if (p.get("status") or "").strip().lower()
             == "menunggu verifikasi"
         ]
 
@@ -131,8 +131,8 @@ def verifikasi_pembayaran():
             status_baru = "Belum Lunas"
 
         print("\n========== KONFIRMASI VERIFIKASI ==========")
-        print(f"ID Pembayaran : {pembayaran.get('id_pembayaran', '')}")
-        print(f"Nama Penghuni : {pembayaran.get('nama_penghuni', '')}")
+        print(f"ID Pembayaran : {pembayaran.get('id_pembayaran') or ''}")
+        print(f"Nama Penghuni : {pembayaran.get('nama_penghuni') or ''}")
         print(f"Tindakan      : {tindakan.capitalize()}")
         print(f"Status Baru   : {status_baru}")
         print("==========================================")
@@ -141,9 +141,9 @@ def verifikasi_pembayaran():
             print("Proses verifikasi dibatalkan.")
 
         else:
-            status_lama = pembayaran.get("status", "")
-            tanggal_lama = pembayaran.get("tanggal_bayar", "")
-            metode_lama = pembayaran.get("metode_pembayaran", "")
+            status_lama = pembayaran.get("status") or ""
+            tanggal_lama = pembayaran.get("tanggal_bayar") or ""
+            metode_lama = pembayaran.get("metode_pembayaran") or ""
 
             pembayaran["status"] = status_baru
 

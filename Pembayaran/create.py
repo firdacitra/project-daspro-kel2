@@ -48,7 +48,11 @@ def baca_data_csv(file_path):
             newline="",
             encoding="utf-8-sig"
         ) as file:
-            return list(csv.DictReader(file))
+            reader = csv.DictReader(file)
+            return [
+                {k: (v or "") for k, v in row.items() if k is not None}
+                for row in reader
+            ]
 
     except (OSError, csv.Error) as error:
         print(f"[GAGAL] Tidak dapat membaca file: {error}")
@@ -76,11 +80,11 @@ def tampilkan_penghuni_aktif(data):
 
     for penghuni in data:
         print(
-            f"{penghuni.get('id_penghuni', ''):<15}"
-            f"{penghuni.get('nama', '')[:23]:<25}"
-            f"{penghuni.get('no_hp', ''):<16}"
-            f"{penghuni.get('id_properti', ''):<15}"
-            f"{penghuni.get('no_kamar', ''):<12}"
+            f"{(penghuni.get('id_penghuni') or ''):<15}"
+            f"{(penghuni.get('nama') or '')[:23]:<25}"
+            f"{(penghuni.get('no_hp') or ''):<16}"
+            f"{(penghuni.get('id_properti') or ''):<15}"
+            f"{(penghuni.get('no_kamar') or ''):<12}"
         )
 
     print("=" * 90)
@@ -102,8 +106,8 @@ def pilih_penghuni(data):
         hasil_cari = [
             p for p in data
             if (
-                cari.lower() == p.get("id_penghuni", "").strip().lower()
-                or cari.lower() in p.get("nama", "").strip().lower()
+                cari.lower() == (p.get("id_penghuni") or "").strip().lower()
+                or cari.lower() in (p.get("nama") or "").strip().lower()
             )
         ]
 
@@ -128,7 +132,7 @@ def pilih_penghuni(data):
             penghuni = next(
                 (
                     p for p in hasil_cari
-                    if p.get("id_penghuni", "").strip().upper()
+                    if (p.get("id_penghuni") or "").strip().upper()
                     == id_pilihan
                 ),
                 None
@@ -141,14 +145,14 @@ def pilih_penghuni(data):
 
 
 def cari_kamar_penghuni(penghuni, data_kamar):
-    id_properti = penghuni.get("id_properti", "").strip()
-    no_kamar = penghuni.get("no_kamar", "").strip()
+    id_properti = (penghuni.get("id_properti") or "").strip()
+    no_kamar = (penghuni.get("no_kamar") or "").strip()
 
     for kamar in data_kamar:
         if (
-            kamar.get("id_properti", "").strip().lower()
+            (kamar.get("id_properti") or "").strip().lower()
             == id_properti.lower()
-            and kamar.get("nomor_kamar", "").strip().lower()
+            and (kamar.get("nomor_kamar") or "").strip().lower()
             == no_kamar.lower()
         ):
             return kamar
@@ -178,7 +182,7 @@ def tambah_pembayaran():
 
         penghuni_aktif = [
             p for p in data_penghuni
-            if p.get("status", "").strip().lower() == "aktif"
+            if (p.get("status") or "").strip().lower() == "aktif"
         ]
 
         if not penghuni_aktif:
@@ -193,9 +197,9 @@ def tambah_pembayaran():
             print("Kembali ke menu pembayaran...")
             return
 
-        id_penghuni = penghuni_dipilih.get("id_penghuni", "").strip()
-        id_properti = penghuni_dipilih.get("id_properti", "").strip()
-        no_kamar = penghuni_dipilih.get("no_kamar", "").strip()
+        id_penghuni = (penghuni_dipilih.get("id_penghuni") or "").strip()
+        id_properti = (penghuni_dipilih.get("id_properti") or "").strip()
+        no_kamar = (penghuni_dipilih.get("no_kamar") or "").strip()
 
         if not id_properti or not no_kamar:
             print("[GAGAL] Data properti atau nomor kamar penghuni belum lengkap.")
@@ -203,7 +207,7 @@ def tambah_pembayaran():
 
         print("\n========== DATA PENGHUNI TERPILIH ==========")
         print(f"ID Penghuni : {id_penghuni}")
-        print(f"Nama        : {penghuni_dipilih.get('nama', '')}")
+        print(f"Nama        : {penghuni_dipilih.get('nama') or ''}")
         print(f"ID Properti : {id_properti}")
         print(f"No. Kamar   : {no_kamar}")
 
@@ -224,7 +228,7 @@ def tambah_pembayaran():
 
         try:
             harga_sewa = int(
-                kamar_dipilih.get("harga_sewa", "")
+                (kamar_dipilih.get("harga_sewa") or "")
                 .replace("Rp", "")
                 .replace(".", "")
                 .replace(",", "")
@@ -240,7 +244,7 @@ def tambah_pembayaran():
             continue
 
         print("\n========== INFORMASI TAGIHAN ==========")
-        print(f"Nama Kamar  : {kamar_dipilih.get('nomor_kamar', '')}")
+        print(f"Nama Kamar  : {kamar_dipilih.get('nomor_kamar') or ''}")
         print(f"Harga Sewa  : {format_rupiah(harga_sewa)}")
 
         data_pembayaran = baca_pembayaran()
@@ -255,8 +259,8 @@ def tambah_pembayaran():
                 continue
 
             tagihan_sama = any(
-                p.get("id_penghuni", "").strip().upper() == id_penghuni.upper()
-                and p.get("bulan", "").strip().lower() == bulan.lower()
+                (p.get("id_penghuni") or "").strip().upper() == id_penghuni.upper()
+                and (p.get("bulan") or "").strip().lower() == bulan.lower()
                 for p in data_pembayaran
             )
 
@@ -279,7 +283,7 @@ def tambah_pembayaran():
         pembayaran_baru = {
             "id_pembayaran": generate_id(),
             "id_penghuni": id_penghuni,
-            "nama_penghuni": penghuni_dipilih.get("nama", ""),
+            "nama_penghuni": penghuni_dipilih.get("nama") or "",
             "no_kamar": no_kamar,
             "jumlah_bayar": str(harga_sewa),
             "bulan": bulan,
