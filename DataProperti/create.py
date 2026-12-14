@@ -38,7 +38,11 @@ def baca_properti():
     siapkan_file()
 
     with open(FILE_CSV, "r", newline="", encoding="utf-8-sig") as file:
-        return list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        return [
+            {kolom: (row.get(kolom) or "") for kolom in FIELDNAMES}
+            for row in reader
+        ]
 
 
 def tampilkan_tabel(data):
@@ -64,12 +68,12 @@ def tampilkan_tabel(data):
 
     for properti in data:
         print(
-            f"{properti.get('id_properti', ''):<10}"
-            f"{properti.get('nama_kos', ''):<22}"
-            f"{properti.get('alamat', ''):<30}"
-            f"{properti.get('telepon_pemilik', ''):<18}"
-            f"{properti.get('jumlah_lantai', ''):<10}"
-            f"{properti.get('deskripsi', ''):<20}"
+            f"{(properti.get('id_properti') or ''):<10}"
+            f"{(properti.get('nama_kos') or ''):<22}"
+            f"{(properti.get('alamat') or ''):<30}"
+            f"{(properti.get('telepon_pemilik') or ''):<18}"
+            f"{(properti.get('jumlah_lantai') or ''):<10}"
+            f"{(properti.get('deskripsi') or ''):<20}"
         )
 
     print("=" * 110)
@@ -123,7 +127,7 @@ def generate_id_properti(data):
     nomor_terbesar = 0
 
     for properti in data:
-        id_lama = properti.get("id_properti", "")
+        id_lama = (properti.get("id_properti") or "").strip()
 
         if id_lama.startswith("P"):
             try:

@@ -11,8 +11,9 @@ if __name__ == "__main__":
     cek_akses("admin")
 # ======================================
 
+import calendar
 import csv
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from helper import (
     baca_penghuni,
@@ -30,9 +31,9 @@ from helper import (
 def hitung_kamar_tersedia(id_properti):
     return len([
         kamar for kamar in baca_kamar()
-        if kamar.get("id_properti", "").strip().lower()
-        == id_properti.strip().lower()
-        and kamar.get("status_ketersediaan", "").strip().lower()
+        if (kamar.get("id_properti") or "").strip().lower()
+        == (id_properti or "").strip().lower()
+        and (kamar.get("status_ketersediaan") or "").strip().lower()
         == "tersedia"
     ])
 
@@ -46,7 +47,7 @@ def pilih_properti():
 
     print("\n========== DAFTAR PROPERTI ==========")
     for properti in data_properti:
-        jumlah = hitung_kamar_tersedia(properti.get("id_properti", ""))
+        jumlah = hitung_kamar_tersedia(properti.get("id_properti") or "")
 
         if jumlah == 0:
             info = "(Penuh)"
@@ -54,8 +55,8 @@ def pilih_properti():
             info = f"(Tersedia: {jumlah} kamar)"
 
         print(
-            f"{properti.get('id_properti', '')} - "
-            f"{properti.get('nama_kos', '')} {info}"
+            f"{(properti.get('id_properti') or '')} - "
+            f"{(properti.get('nama_kos') or '')} {info}"
         )
 
     while True:
@@ -69,7 +70,7 @@ def pilih_properti():
         properti = next(
             (
                 p for p in data_properti
-                if p.get("id_properti", "").strip().lower()
+                if (p.get("id_properti") or "").strip().lower()
                 == pilihan.lower()
             ),
             None
@@ -89,8 +90,8 @@ def pilih_properti():
 def tampilkan_kamar(id_properti):
     data_kamar = [
         kamar for kamar in baca_kamar()
-        if kamar.get("id_properti", "").strip().lower()
-        == id_properti.strip().lower()
+        if (kamar.get("id_properti") or "").strip().lower()
+        == (id_properti or "").strip().lower()
     ]
 
     print("\n========== DAFTAR KAMAR ==========")
@@ -109,10 +110,10 @@ def tampilkan_kamar(id_properti):
 
     for kamar in data_kamar:
         print(
-            f"{kamar.get('nomor_kamar', ''):<15}"
-            f"{kamar.get('tipe_kamar', ''):<18}"
-            f"{kamar.get('harga_sewa', ''):<18}"
-            f"{kamar.get('status_ketersediaan', ''):<15}"
+            f"{(kamar.get('nomor_kamar') or ''):<15}"
+            f"{(kamar.get('tipe_kamar') or ''):<18}"
+            f"{(kamar.get('harga_sewa') or ''):<18}"
+            f"{(kamar.get('status_ketersediaan') or ''):<15}"
         )
 
     return True
@@ -161,7 +162,7 @@ def input_ktp(data_penghuni):
         ditemukan = next(
             (
                 p for p in data_penghuni
-                if p.get("ktp", "").strip() == ktp
+                if (p.get("ktp") or "").strip() == ktp
             ),
             None
         )
@@ -169,13 +170,13 @@ def input_ktp(data_penghuni):
         if ditemukan is None:
             return ktp, None
 
-        if ditemukan.get("status", "").strip().lower() == "aktif":
+        if (ditemukan.get("status") or "").strip().lower() == "aktif":
             print("[GAGAL] Nomor KTP sudah terdaftar sebagai penghuni aktif.")
             continue
 
         while True:
             jawab = input(
-                f"Data KTP ditemukan atas nama {ditemukan.get('nama', '')} "
+                f"Data KTP ditemukan atas nama {ditemukan.get('nama') or ''} "
                 "(Status: Nonaktif). Aktifkan kembali penghuni ini? (y/n): "
             ).strip().lower()
 
@@ -217,9 +218,9 @@ def pilih_kamar(id_properti):
     while True:
         kamar_tersedia_list = [
             kamar for kamar in baca_kamar()
-            if kamar.get("id_properti", "").strip().lower()
-            == id_properti.strip().lower()
-            and kamar.get("status_ketersediaan", "").strip().lower()
+            if (kamar.get("id_properti") or "").strip().lower()
+            == (id_properti or "").strip().lower()
+            and (kamar.get("status_ketersediaan") or "").strip().lower()
             == "tersedia"
         ]
 
@@ -233,9 +234,9 @@ def pilih_kamar(id_properti):
 
         for kamar in kamar_tersedia_list:
             print(
-                f"{kamar.get('nomor_kamar', ''):<15}"
-                f"{kamar.get('tipe_kamar', ''):<18}"
-                f"{kamar.get('harga_sewa', ''):<18}"
+                f"{(kamar.get('nomor_kamar') or ''):<15}"
+                f"{(kamar.get('tipe_kamar') or ''):<18}"
+                f"{(kamar.get('harga_sewa') or ''):<18}"
             )
 
         while True:
@@ -254,12 +255,22 @@ def pilih_kamar(id_properti):
             )
 
 
+def tambah_bulan(tanggal_date, jumlah_bulan):
+    bulan_index = (tanggal_date.month - 1) + jumlah_bulan
+    tahun = tanggal_date.year + bulan_index // 12
+    bulan = bulan_index % 12 + 1
+    hari_maks = calendar.monthrange(tahun, bulan)[1]
+    hari = min(tanggal_date.day, hari_maks)
+    return tanggal_date.replace(year=tahun, month=bulan, day=hari)
+
+
 def input_tanggal_masuk():
     hari_ini = datetime.today().date()
+    batas_maksimal = tambah_bulan(hari_ini, 2)
 
     while True:
         tanggal = input(
-            "Tanggal masuk (YYYY-MM-DD): "
+            f"Tanggal masuk (YYYY-MM-DD, {hari_ini} s.d. {batas_maksimal}): "
         ).strip()
 
         if not tanggal_valid(tanggal):
@@ -271,13 +282,17 @@ def input_tanggal_masuk():
         ).date()
 
         if tanggal_date < hari_ini:
-            print("[GAGAL] Tanggal masuk tidak boleh sebelum hari ini.")
+            print(
+                f"[GAGAL] Tanggal masuk tidak boleh sebelum hari ini "
+                f"({hari_ini})."
+            )
             continue
 
-        batas_maksimal = (datetime.now() + timedelta(days=60)).date()
-
         if tanggal_date > batas_maksimal:
-            print("[GAGAL] Tanggal masuk maksimal 2 bulan dari hari ini.")
+            print(
+                f"[GAGAL] Tanggal masuk maksimal 2 bulan dari hari ini "
+                f"(maks. {batas_maksimal})."
+            )
             continue
 
         return tanggal
@@ -315,16 +330,16 @@ def tampilkan_hasil_simpan(data):
 
     for penghuni in data:
         print(
-            f"{penghuni.get('id_penghuni', ''):<9}"
-            f"{penghuni.get('nama', '')[:18]:<20}"
-            f"{penghuni.get('no_hp', ''):<16}"
-            f"{penghuni.get('ktp', ''):<20}"
-            f"{penghuni.get('jenis_kelamin', '')[:10]:<12}"
-            f"{penghuni.get('id_properti', ''):<13}"
-            f"{penghuni.get('no_kamar', ''):<10}"
-            f"{penghuni.get('tanggal_masuk', ''):<13}"
-            f"{penghuni.get('tanggal_keluar') or '-':<13}"
-            f"{penghuni.get('status', ''):<12}"
+            f"{(penghuni.get('id_penghuni') or '-'):<9}"
+            f"{(penghuni.get('nama') or '-')[:18]:<20}"
+            f"{(penghuni.get('no_hp') or '-'):<16}"
+            f"{(penghuni.get('ktp') or '-'):<20}"
+            f"{(penghuni.get('jenis_kelamin') or '-')[:10]:<12}"
+            f"{(penghuni.get('id_properti') or '-'):<13}"
+            f"{(penghuni.get('no_kamar') or '-'):<10}"
+            f"{(penghuni.get('tanggal_masuk') or '-'):<13}"
+            f"{(penghuni.get('tanggal_keluar') or '-'):<13}"
+            f"{(penghuni.get('status') or '-'):<12}"
         )
 
     print("=" * 145)

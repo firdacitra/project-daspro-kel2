@@ -65,7 +65,10 @@ def baca_penghuni():
                 "Periksa header CSV terlebih dahulu."
             )
 
-        return list(reader)
+        return [
+            {kolom: (row.get(kolom) or "") for kolom in KOLOM_PENGHUNI}
+            for row in reader
+        ]
 
 
 def simpan_penghuni(data):
@@ -107,7 +110,10 @@ def baca_kamar():
                 "Periksa header CSV terlebih dahulu."
             )
 
-        return list(reader)
+        return [
+            {kolom: (row.get(kolom) or "") for kolom in KOLOM_KAMAR}
+            for row in reader
+        ]
 
 
 def simpan_kamar(data):
@@ -135,12 +141,12 @@ def ubah_status_kamar(no_kamar, id_properti, status):
     data_kamar = baca_kamar()
 
     for kamar in data_kamar:
-        nomor = kamar.get("nomor_kamar", "").strip()
-        properti = kamar.get("id_properti", "").strip()
+        nomor = (kamar.get("nomor_kamar") or "").strip()
+        properti = (kamar.get("id_properti") or "").strip()
 
         if (
-            nomor.lower() == no_kamar.strip().lower()
-            and properti.lower() == id_properti.strip().lower()
+            nomor.lower() == (no_kamar or "").strip().lower()
+            and properti.lower() == (id_properti or "").strip().lower()
         ):
             kamar["status_ketersediaan"] = status
             simpan_kamar(data_kamar)
@@ -157,13 +163,13 @@ def kamar_tersedia(no_kamar, id_properti):
     data_kamar = baca_kamar()
 
     for kamar in data_kamar:
-        nomor = kamar.get("nomor_kamar", "").strip()
-        properti = kamar.get("id_properti", "").strip()
-        status = kamar.get("status_ketersediaan", "").strip().lower()
+        nomor = (kamar.get("nomor_kamar") or "").strip()
+        properti = (kamar.get("id_properti") or "").strip()
+        status = (kamar.get("status_ketersediaan") or "").strip().lower()
 
         if (
-            nomor.lower() == no_kamar.strip().lower()
-            and properti.lower() == id_properti.strip().lower()
+            nomor.lower() == (no_kamar or "").strip().lower()
+            and properti.lower() == (id_properti or "").strip().lower()
             and status == "tersedia"
         ):
             return True
@@ -185,7 +191,11 @@ def baca_properti():
         newline="",
         encoding="utf-8-sig"
     ) as file:
-        return list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        return [
+            {k: (v or "") for k, v in row.items() if k is not None}
+            for row in reader
+        ]
 
 
 # ==========================================
@@ -197,7 +207,7 @@ def generate_id():
     nomor_terbesar = 0
 
     for penghuni in data:
-        id_penghuni = penghuni.get("id_penghuni", "").strip().upper()
+        id_penghuni = (penghuni.get("id_penghuni") or "").strip().upper()
 
         if id_penghuni.startswith("PG"):
             try:
@@ -252,16 +262,16 @@ def tampilkan_tabel_penghuni(data):
 
     for penghuni in data:
         print(
-            f"{penghuni.get('id_penghuni', ''):<9}"
-            f"{penghuni.get('nama', '')[:18]:<20}"
-            f"{penghuni.get('no_hp', ''):<16}"
-            f"{penghuni.get('ktp', ''):<20}"
-            f"{penghuni.get('jenis_kelamin', '')[:10]:<12}"
-            f"{penghuni.get('id_properti', ''):<13}"
-            f"{penghuni.get('no_kamar', ''):<10}"
-            f"{penghuni.get('tanggal_masuk', ''):<13}"
-            f"{penghuni.get('tanggal_keluar') or '-':<13}"
-            f"{penghuni.get('status', ''):<12}"
+            f"{(penghuni.get('id_penghuni') or '-'):<9}"
+            f"{(penghuni.get('nama') or '-')[:18]:<20}"
+            f"{(penghuni.get('no_hp') or '-'):<16}"
+            f"{(penghuni.get('ktp') or '-'):<20}"
+            f"{(penghuni.get('jenis_kelamin') or '-')[:10]:<12}"
+            f"{(penghuni.get('id_properti') or '-'):<13}"
+            f"{(penghuni.get('no_kamar') or '-'):<10}"
+            f"{(penghuni.get('tanggal_masuk') or '-'):<13}"
+            f"{(penghuni.get('tanggal_keluar') or '-'):<13}"
+            f"{(penghuni.get('status') or '-'):<12}"
         )
 
     print("=" * 145)

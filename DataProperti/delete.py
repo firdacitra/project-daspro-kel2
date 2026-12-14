@@ -40,7 +40,11 @@ def baca_properti():
         return []
 
     with open(FILE_CSV, "r", newline="", encoding="utf-8-sig") as file:
-        return list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        return [
+            {kolom: (row.get(kolom) or "") for kolom in FIELDNAMES}
+            for row in reader
+        ]
 
 
 def tampilkan_tabel(data):
@@ -57,12 +61,12 @@ def tampilkan_tabel(data):
 
     for properti in data:
         baris.append([
-            properti.get("id_properti", ""),
-            properti.get("nama_kos", ""),
-            properti.get("alamat", ""),
-            properti.get("telepon_pemilik", ""),
-            properti.get("jumlah_lantai", ""),
-            properti.get("deskripsi", "")
+            (properti.get("id_properti") or ""),
+            (properti.get("nama_kos") or ""),
+            (properti.get("alamat") or ""),
+            (properti.get("telepon_pemilik") or ""),
+            (properti.get("jumlah_lantai") or ""),
+            (properti.get("deskripsi") or "")
         ])
 
     lebar = [len(teks) for teks in judul]
@@ -99,8 +103,8 @@ def pilih_properti(data):
 
         hasil = [
             p for p in data
-            if p.get("id_properti", "").lower() == cari.lower()
-            or cari.lower() in p.get("nama_kos", "").lower()
+            if (p.get("id_properti") or "").strip().lower() == cari.lower()
+            or cari.lower() in (p.get("nama_kos") or "").strip().lower()
         ]
 
         if not hasil:
@@ -125,7 +129,7 @@ def pilih_properti(data):
             properti = next(
                 (
                     p for p in hasil
-                    if p.get("id_properti", "").upper() == id_properti
+                    if (p.get("id_properti") or "").strip().upper() == id_properti
                 ),
                 None
             )
@@ -156,7 +160,10 @@ def cek_relasi(id_properti):
                     )
 
                 for baris in reader:
-                    if baris.get("id_properti", "").strip() == id_properti:
+                    if (
+                        (baris.get("id_properti") or "").strip().upper()
+                        == (id_properti or "").strip().upper()
+                    ):
                         return (
                             True,
                             f"Masih terdapat data terkait di {folder}/{nama_file}"
@@ -222,7 +229,8 @@ def hapus_properti():
             if konfirmasi == "y":
                 data = [
                     p for p in data
-                    if p.get("id_properti") != properti["id_properti"]
+                    if (p.get("id_properti") or "").strip()
+                    != (properti.get("id_properti") or "").strip()
                 ]
 
                 try:

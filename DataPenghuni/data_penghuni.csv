@@ -1,3 +1,13 @@
 id_penghuni,nama,no_hp,ktp,jenis_kelamin,alamat_asal,id_properti,no_kamar,tanggal_masuk,tanggal_keluar,status
 PG001,Firda Citra A,083825543738,3302126509080001,Perempuan,Purwokerto,P002,1,2008-09-25,,Aktif
+<<<<<<< HEAD
 PG002,Ejaja,082328843491,0987654321234567,Laki-laki,P,P001,1,2026-12-20,,Aktif
+=======
+PG002,Ejaja,082328843491,0987654321234567,Laki-laki,P,P001,1,2026-12-20,,Aktif
+PG004,Eja,090909090909,1212121212121212,Perempuan,Cihuy,P002,2,2026-12-25,2026-12-30,Tidak Aktif
+PG005,Dhea,082240487588,,Perempuan,kp,P002,2,2026-12-26,2027-08-10,Tidak Aktif
+PG006,3,081231221112,1234567891011122,Perempuan,kp ananana,P001,3,2027-10-10,,Aktif
+PG007,dhEA,08195678890,3302126509080002,Perempuan,Jl kpa1,P002,2,2027-10-19,,Aktif
+PG008,Dhea Fbr,08223456778,3212345678901234,Perempuan,sayuran,P002,3,2027-10-07,-,Aktif
+PG009,Dhea,08978888907,3212345678901238,Perempuan,Kopo,P001,5,2026-12-28,-,Aktif
+>>>>>>> 9654f750d16a6ccf1c76947ce1200c20eb67863f

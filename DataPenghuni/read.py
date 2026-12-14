@@ -34,8 +34,8 @@ def tampilkan_daftar_properti(data):
 
     for properti in data:
         print(
-            f"{properti.get('id_properti', ''):<18}"
-            f"{properti.get('nama_kos', ''):<30}"
+            f"{(properti.get('id_properti') or ''):<18}"
+            f"{(properti.get('nama_kos') or ''):<30}"
         )
 
     print("=" * 65)
@@ -60,7 +60,7 @@ def pilih_properti():
         properti = next(
             (
                 p for p in data_properti
-                if p.get("id_properti", "").strip().lower()
+                if (p.get("id_properti") or "").strip().lower()
                 == id_properti.lower()
             ),
             None
@@ -88,13 +88,13 @@ def filter_penghuni(data):
         elif pilihan == "2":
             hasil = [
                 p for p in data
-                if p.get("status", "").strip().lower() == "aktif"
+                if (p.get("status") or "").strip().lower() == "aktif"
             ]
 
         elif pilihan == "3":
             hasil = [
                 p for p in data
-                if p.get("status", "").strip().lower() == "tidak aktif"
+                if (p.get("status") or "").strip().lower() == "tidak aktif"
             ]
 
         elif pilihan == "0":
@@ -124,18 +124,18 @@ def tampilkan_penghuni():
             if properti is None:
                 continue
 
-            id_properti = properti.get("id_properti", "")
+            id_properti = (properti.get("id_properti") or "").strip()
 
             data = [
                 p for p in baca_penghuni()
-                if p.get("id_properti", "").strip().lower()
-                == id_properti.strip().lower()
+                if (p.get("id_properti") or "").strip().lower()
+                == id_properti.lower()
             ]
 
             while True:
                 print(
                     f"\n========== PENGHUNI "
-                    f"{properti.get('nama_kos', '').upper()} =========="
+                    f"{(properti.get('nama_kos') or '').upper()} =========="
                 )
                 print("1. Semua Penghuni")
                 print("2. Penghuni Aktif")
@@ -150,13 +150,13 @@ def tampilkan_penghuni():
                 elif filter_data == "2":
                     hasil = [
                         p for p in data
-                        if p.get("status", "").strip().lower() == "aktif"
+                        if (p.get("status") or "").strip().lower() == "aktif"
                     ]
 
                 elif filter_data == "3":
                     hasil = [
                         p for p in data
-                        if p.get("status", "").strip().lower()
+                        if (p.get("status") or "").strip().lower()
                         == "tidak aktif"
                     ]
 
@@ -173,8 +173,8 @@ def tampilkan_penghuni():
                 # Baca ulang agar perubahan terbaru ikut ditampilkan
                 data = [
                     p for p in baca_penghuni()
-                    if p.get("id_properti", "").strip().lower()
-                    == id_properti.strip().lower()
+                    if (p.get("id_properti") or "").strip().lower()
+                    == id_properti.lower()
                 ]
 
         elif pilihan == "2":

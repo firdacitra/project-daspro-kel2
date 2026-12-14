@@ -31,7 +31,10 @@ def baca_penghuni():
                 print("[GAGAL] File data penghuni tidak memiliki header.")
                 return []
 
-            return list(reader)
+            return [
+                {k: (v or "") for k, v in row.items() if k is not None}
+                for row in reader
+            ]
 
     except (OSError, csv.Error) as error:
         print(f"[GAGAL] Tidak dapat membaca data penghuni: {error}")
@@ -44,7 +47,7 @@ def cari_penghuni(id_penghuni):
     id_penghuni = str(id_penghuni).strip().lower()
 
     for penghuni in data:
-        id_data = penghuni.get("id_penghuni", "").strip().lower()
+        id_data = (penghuni.get("id_penghuni") or "").strip().lower()
 
         if id_data == id_penghuni:
             return penghuni

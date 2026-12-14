@@ -56,7 +56,7 @@ def hapus_pembayaran():
         pembayaran = next(
             (
                 p for p in data
-                if p.get("id_pembayaran", "").strip().upper() == id_cari
+                if (p.get("id_pembayaran") or "").strip().upper() == id_cari
             ),
             None
         )
@@ -65,7 +65,7 @@ def hapus_pembayaran():
             print("[GAGAL] Data pembayaran tidak ditemukan.")
             continue
 
-        status = pembayaran.get("status", "").strip().lower()
+        status = (pembayaran.get("status") or "").strip().lower()
 
         if status == "lunas":
             print(
@@ -85,16 +85,16 @@ def hapus_pembayaran():
 
         else:
             print("\n========== DETAIL PEMBAYARAN ==========")
-            print(f"ID Pembayaran : {pembayaran.get('id_pembayaran', '')}")
-            print(f"ID Penghuni   : {pembayaran.get('id_penghuni', '')}")
-            print(f"Nama Penghuni : {pembayaran.get('nama_penghuni', '')}")
-            print(f"No. Kamar     : {pembayaran.get('no_kamar', '')}")
+            print(f"ID Pembayaran : {pembayaran.get('id_pembayaran') or ''}")
+            print(f"ID Penghuni   : {pembayaran.get('id_penghuni') or ''}")
+            print(f"Nama Penghuni : {pembayaran.get('nama_penghuni') or ''}")
+            print(f"No. Kamar     : {pembayaran.get('no_kamar') or ''}")
             print(
                 f"Jumlah Bayar  : "
-                f"{format_rupiah(pembayaran.get('jumlah_bayar', ''))}"
+                f"{format_rupiah(pembayaran.get('jumlah_bayar') or '')}"
             )
-            print(f"Periode       : {pembayaran.get('bulan', '')}")
-            print(f"Status        : {pembayaran.get('status', '')}")
+            print(f"Periode       : {pembayaran.get('bulan') or ''}")
+            print(f"Status        : {pembayaran.get('status') or ''}")
             print("========================================")
 
             if konfirmasi("\nYakin ingin menghapus tagihan ini? (y/n): ") == "y":
@@ -103,7 +103,7 @@ def hapus_pembayaran():
                 ) == "y":
                     data_baru = [
                         p for p in data
-                        if p.get("id_pembayaran", "").strip().upper()
+                        if (p.get("id_pembayaran") or "").strip().upper()
                         != id_cari
                     ]
 
