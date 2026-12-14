@@ -1,3 +1,16 @@
+# ===== PEMBATASAN AKSES (SESSION) =====
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from session import cek_akses
+
+if __name__ == "__main__":
+    cek_akses("admin")
+# ======================================
+
 from create import tambah_kamar
 from read import lihat_kamar
 from update import ubah_kamar
@@ -5,6 +18,7 @@ from delete import hapus_kamar
 
 
 def menu_kamar():
+    cek_akses("admin")
     while True:
         print("\n==================== MENU DATA KAMAR ====================")
         print("1. Lihat kamar")
