@@ -1,6 +1,19 @@
 
 # PEMBAYARAN PENGHUNI
 
+# ===== PEMBATASAN AKSES (SESSION) =====
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from session import cek_akses
+
+if __name__ == "__main__":
+    cek_akses("penghuni")
+# ======================================
+
 from datetime import datetime
 
 from PembayaranPenghuni.helper import (
@@ -209,6 +222,7 @@ def bayar_tagihan(id_penghuni):
 
 
 def menu_pembayaran(id_penghuni):
+    cek_akses("penghuni")
     while True:
         print("\n" + "=" * 45)
         print("             MENU PEMBAYARAN")
