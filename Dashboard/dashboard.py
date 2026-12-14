@@ -1,3 +1,16 @@
+# ===== PEMBATASAN AKSES (SESSION) =====
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from session import cek_akses, clear_session
+
+if __name__ == "__main__":
+    cek_akses("admin")
+# ======================================
+
 import csv
 import os
 import subprocess
@@ -79,6 +92,7 @@ def jalankan_modul(nama_folder, nama_file):
 # Menu utama dashboard
 # Menu utama dashboard
 def dashboard():
+    cek_akses("admin")
     while True:
         bersihkan_layar()
         tampilkan_ringkasan()
@@ -123,6 +137,7 @@ def dashboard():
             ).strip().lower()
 
             if konfirmasi == "y":
+                clear_session()
                 print("\nBerhasil logout dari Teman Kos.")
                 return
 
