@@ -1,4 +1,17 @@
 
+# ===== PEMBATASAN AKSES (SESSION) =====
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from session import cek_akses
+
+if __name__ == "__main__":
+    cek_akses("admin")
+# ======================================
+
 from create import tambah_penghuni
 from read import tampilkan_penghuni
 from update import ubah_penghuni
@@ -6,6 +19,7 @@ from delete import hapus_penghuni
 
 
 def menu_penghuni():
+    cek_akses("admin")
     while True:
         print("\n======================================")
         print("           DATA PENGHUNI KOS")
