@@ -43,9 +43,9 @@ def tampilkan_dashboard(penghuni):
     print("             DASHBOARD PENGHUNI")
     print("=" * 50)
 
-    print(f"Selamat Datang, {penghuni.get('nama', '-') }!")
-    print(f"ID Penghuni : {penghuni.get('id_penghuni', '-')}")
-    print(f"Nomor Kamar : {penghuni.get('no_kamar', '-')}")
+    print(f"Selamat Datang, {penghuni.get('nama') or '-'}!")
+    print(f"ID Penghuni : {penghuni.get('id_penghuni') or '-'}")
+    print(f"Nomor Kamar : {penghuni.get('no_kamar') or '-'}")
 
     print("=" * 50)
 
@@ -78,7 +78,7 @@ def dashboard_penghuni(id_penghuni):
             input("\nTekan Enter untuk kembali...")
             return
 
-        status = penghuni.get("status", "").strip().lower()
+        status = (penghuni.get("status") or "").strip().lower()
 
         if status != "aktif":
             print("\nAkun penghuni tidak aktif!")
