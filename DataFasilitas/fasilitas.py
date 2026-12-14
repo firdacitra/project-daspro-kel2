@@ -1,4 +1,17 @@
 
+# ===== PEMBATASAN AKSES (SESSION) =====
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from session import cek_akses
+
+if __name__ == "__main__":
+    cek_akses("admin")
+# ======================================
+
 from create import tambah_fasilitas
 from read import tampilkan_fasilitas
 from update import ubah_fasilitas
@@ -7,6 +20,7 @@ from admin_laporan import menu_laporan_admin
 
 
 def menu_fasilitas():
+    cek_akses("admin")
     while True:
         print("\n=====================================")
         print("           FASILITAS KOS")
