@@ -1,4 +1,17 @@
 
+# ===== PEMBATASAN AKSES (SESSION) =====
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from session import cek_akses
+
+if __name__ == "__main__":
+    cek_akses("penghuni")
+# ======================================
+
 from LaporanFasilitasPenghuni.helper import (
     cari_laporan_penghuni,
     nama_fasilitas
@@ -98,6 +111,7 @@ def tampilkan_detail_laporan(id_penghuni):
 
 
 def menu_laporan_penghuni(id_penghuni):
+    cek_akses("penghuni")
     while True:
         print("\n" + "=" * 55)
         print("             LAPORAN KERUSAKAN FASILITAS")
