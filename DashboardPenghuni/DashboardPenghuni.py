@@ -1,6 +1,19 @@
 
 # DASHBOARD PENGHUNI
 
+# ===== PEMBATASAN AKSES (SESSION) =====
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from session import cek_akses, clear_session
+
+if __name__ == "__main__":
+    cek_akses("penghuni")
+# ======================================
+
 import os
 import sys
 from pathlib import Path
@@ -54,6 +67,7 @@ def konfirmasi_logout():
 
 
 def dashboard_penghuni(id_penghuni):
+    cek_akses("penghuni")
     id_penghuni = str(id_penghuni).strip()
 
     while True:
@@ -103,6 +117,7 @@ def dashboard_penghuni(id_penghuni):
 
         elif pilihan == "0":
             if konfirmasi_logout():
+                clear_session()
                 print("\nBerhasil logout dari Teman Kos.")
                 return
 
