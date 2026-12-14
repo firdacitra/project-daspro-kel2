@@ -14,7 +14,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from helper import baca_users, hash_password
 from registrasi import registrasi_penghuni
 from Dashboard.dashboard import dashboard
-from DashboardPenghuni.DashboardPenghuni import dashboard_penghuni 
+from DashboardPenghuni.DashboardPenghuni import dashboard_penghuni
+from session import set_session, clear_session
 
 
 BATAS_PERCOBAAN = 3
@@ -30,9 +31,13 @@ def proses_login():
         print("\n================================")
         print("          LOGIN TEMAN KOS")
         print("================================")
+        username = input("Username (0 untuk kembali) : ").strip()
+        if username == "0":
+            return None
 
-        username = input("Username : ").strip()
-        password = getpass("Password : ")
+        password = getpass("Password (0 untuk kembali) : ")
+        if password == "0":
+            return None
 
         password_hash = hash_password(password)
         akun_ditemukan = None
@@ -99,12 +104,19 @@ def menu_awal():
         if pilihan == "1":
             akun = proses_login()
 
+            if akun is None:
+                continue
+
             if akun["role"] == "admin":
                 print("\nAnda masuk sebagai ADMIN.")
+                set_session("admin", {"username": akun["username"], "id_penghuni": ""})
                 dashboard()
+                clear_session()
 
             elif akun["role"] == "penghuni":
+                set_session("penghuni", {"username": akun["username"], "id_penghuni": akun["id_penghuni"]})
                 dashboard_penghuni(akun["id_penghuni"])
+                clear_session()
 
             else:
                 print("Role akun tidak dikenali.")

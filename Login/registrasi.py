@@ -1,4 +1,3 @@
-
 from getpass import getpass
 
 from helper import (
@@ -17,7 +16,10 @@ def registrasi_penghuni():
         print("       REGISTRASI PENGHUNI")
         print("================================")
 
-        id_penghuni = input("ID Penghuni : ").strip()
+        id_penghuni = input("ID Penghuni (0 untuk kembali) : ").strip()
+
+        if id_penghuni == "0":
+            return
 
         if not id_penghuni:
             print("ID penghuni tidak boleh kosong!")
@@ -44,7 +46,10 @@ def registrasi_penghuni():
             return
 
         # Verifikasi nomor HP
-        no_hp = input("Nomor HP terdaftar : ").strip()
+        no_hp = input("Nomor HP terdaftar (0 untuk kembali) : ").strip()
+
+        if no_hp == "0":
+            return
 
         if no_hp != penghuni["no_hp"].strip():
             print("Nomor HP tidak sesuai dengan data penghuni.")
@@ -59,7 +64,10 @@ def registrasi_penghuni():
 
         # Membuat username
         while True:
-            username = input("Username : ").strip()
+            username = input("Username (0 untuk kembali) : ").strip()
+
+            if username == "0":
+                return
 
             if not username:
                 print("Username tidak boleh kosong.")
@@ -70,13 +78,19 @@ def registrasi_penghuni():
 
         # Membuat password
         while True:
-            password = getpass("Password : ")
+            password = getpass("Password (0 untuk kembali) : ")
+
+            if password == "0":
+                return
 
             if len(password) < 6:
                 print("Password minimal 6 karakter.")
                 continue
 
-            konfirmasi = getpass("Konfirmasi Password : ")
+            konfirmasi = getpass("Konfirmasi Password (0 untuk kembali) : ")
+
+            if konfirmasi == "0":
+                return
 
             if password != konfirmasi:
                 print("Password tidak sama. Silakan ulangi.")
