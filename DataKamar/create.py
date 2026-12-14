@@ -34,7 +34,11 @@ def baca_properti():
         return []
 
     with open(FILE_PROPERTI, "r", newline="", encoding="utf-8-sig") as file:
-        return list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        return [
+            {k: (v or "") for k, v in row.items() if k is not None}
+            for row in reader
+        ]
 
 
 def tampilkan_properti(data):
@@ -52,9 +56,9 @@ def tampilkan_properti(data):
 
     for properti in data:
         print(
-            f"{properti.get('id_properti', ''):<18}"
-            f"{properti.get('nama_kos', '')[:23]:<25}"
-            f"{properti.get('alamat', '')[:40]:<42}"
+            f"{(properti.get('id_properti') or ''):<18}"
+            f"{(properti.get('nama_kos') or '')[:23]:<25}"
+            f"{(properti.get('alamat') or '')[:40]:<42}"
         )
 
     print("=" * 85)
@@ -80,7 +84,7 @@ def pilih_properti():
         properti = next(
             (
                 p for p in data
-                if p.get("id_properti", "").strip().upper() == id_properti
+                if (p.get("id_properti") or "").strip().upper() == id_properti
             ),
             None
         )
@@ -94,7 +98,8 @@ def pilih_properti():
 def tampilkan_kamar_properti(daftar_kamar, id_properti):
     kamar_properti = [
         kamar for kamar in daftar_kamar
-        if kamar.get("id_properti", "").strip().upper() == id_properti.upper()
+        if (kamar.get("id_properti") or "").strip().upper()
+        == (id_properti or "").strip().upper()
     ]
 
     print("\n" + "=" * 95)
@@ -115,11 +120,11 @@ def tampilkan_kamar_properti(daftar_kamar, id_properti):
 
         for kamar in kamar_properti:
             print(
-                f"{kamar.get('id_kamar', ''):<12}"
-                f"{kamar.get('nomor_kamar', ''):<15}"
-                f"{kamar.get('tipe_kamar', ''):<18}"
-                f"{format_rupiah(kamar.get('harga_sewa', 0)):<22}"
-                f"{kamar.get('status_ketersediaan', ''):<15}"
+                f"{(kamar.get('id_kamar') or ''):<12}"
+                f"{(kamar.get('nomor_kamar') or ''):<15}"
+                f"{(kamar.get('tipe_kamar') or ''):<18}"
+                f"{format_rupiah(kamar.get('harga_sewa') or 0):<22}"
+                f"{(kamar.get('status_ketersediaan') or ''):<15}"
             )
 
     print("=" * 95)
@@ -130,7 +135,7 @@ def buat_id_baru(daftar_kamar):
 
     for kamar in daftar_kamar:
         try:
-            nomor = int(kamar.get("id_kamar", "0"))
+            nomor = int((kamar.get("id_kamar") or "0").strip())
             nomor_terbesar = max(nomor_terbesar, nomor)
         except (ValueError, TypeError):
             continue
@@ -140,8 +145,10 @@ def buat_id_baru(daftar_kamar):
 
 def nomor_sudah_ada(daftar_kamar, nomor, id_properti):
     return any(
-        kamar.get("nomor_kamar", "").strip().lower() == nomor.strip().lower()
-        and kamar.get("id_properti", "").strip().upper() == id_properti.upper()
+        (kamar.get("nomor_kamar") or "").strip().lower()
+        == (nomor or "").strip().lower()
+        and (kamar.get("id_properti") or "").strip().upper()
+        == (id_properti or "").strip().upper()
         for kamar in daftar_kamar
     )
 

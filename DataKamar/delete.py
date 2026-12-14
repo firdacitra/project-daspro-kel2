@@ -29,7 +29,11 @@ def baca_csv(file_path):
         return []
 
     with open(file_path, "r", newline="", encoding="utf-8-sig") as file:
-        return list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        return [
+            {k: (v or "") for k, v in row.items() if k is not None}
+            for row in reader
+        ]
 
 
 def baca_properti():
@@ -47,8 +51,8 @@ def tampilkan_daftar_properti(data_properti):
 
     for properti in data_properti:
         print(
-            f"{properti.get('id_properti', ''):<15} | "
-            f"{properti.get('nama_kos', ''):<25}"
+            f"{(properti.get('id_properti') or ''):<15} | "
+            f"{(properti.get('nama_kos') or ''):<25}"
         )
 
 
@@ -72,7 +76,7 @@ def pilih_properti():
         properti = next(
             (
                 p for p in data_properti
-                if p.get("id_properti", "").strip().lower() == id_properti.lower()
+                if (p.get("id_properti") or "").strip().lower() == id_properti.lower()
             ),
             None
         )
@@ -102,18 +106,18 @@ def cek_penghuni_kamar(id_properti, nomor_kamar):
                 )
 
             for penghuni in reader:
-                id_penghuni = penghuni.get("id_properti", "").strip().upper()
-                kamar_penghuni = penghuni.get("no_kamar", "").strip().lower()
-                status = penghuni.get("status", "Aktif").strip().lower()
+                id_penghuni = (penghuni.get("id_properti") or "").strip().upper()
+                kamar_penghuni = (penghuni.get("no_kamar") or "").strip().lower()
+                status = (penghuni.get("status") or "Aktif").strip().lower()
 
                 if (
-                    id_penghuni == id_properti.strip().upper()
-                    and kamar_penghuni == nomor_kamar.strip().lower()
+                    id_penghuni == (id_properti or "").strip().upper()
+                    and kamar_penghuni == (nomor_kamar or "").strip().lower()
                     and status == "aktif"
                 ):
                     return True, (
                         f"Kamar masih digunakan penghuni "
-                        f"{penghuni.get('nama', 'Tidak diketahui')}."
+                        f"{penghuni.get('nama') or 'Tidak diketahui'}."
                     )
 
     except (OSError, csv.Error) as error:
@@ -123,7 +127,7 @@ def cek_penghuni_kamar(id_properti, nomor_kamar):
 
 
 def kamar_masih_dihuni(kamar):
-    status = kamar.get("status_ketersediaan", "").strip().lower()
+    status = (kamar.get("status_ketersediaan") or "").strip().lower()
 
     if status == "terisi":
         return True, "Status kamar masih Terisi."
@@ -134,8 +138,8 @@ def kamar_masih_dihuni(kamar):
         )
 
     ada_penghuni, pesan = cek_penghuni_kamar(
-        kamar.get("id_properti", ""),
-        kamar.get("nomor_kamar", "")
+        kamar.get("id_properti") or "",
+        kamar.get("nomor_kamar") or ""
     )
 
     return ada_penghuni, pesan
@@ -149,8 +153,8 @@ def hapus_kamar_properti(properti):
 
         daftar_kamar = [
             kamar for kamar in semua_kamar
-            if kamar.get("id_properti", "").strip().lower()
-            == id_properti.strip().lower()
+            if (kamar.get("id_properti") or "").strip().lower()
+            == (id_properti or "").strip().lower()
         ]
 
         print("\n==================== HAPUS KAMAR ====================")
@@ -173,7 +177,7 @@ def hapus_kamar_properti(properti):
         kamar = next(
             (
                 k for k in daftar_kamar
-                if k.get("nomor_kamar", "").strip().lower()
+                if (k.get("nomor_kamar") or "").strip().lower()
                 == nomor_dicari.lower()
             ),
             None
@@ -211,7 +215,8 @@ def hapus_kamar_properti(properti):
         if setuju == "y":
             semua_kamar = [
                 k for k in semua_kamar
-                if k.get("id_kamar") != kamar.get("id_kamar")
+                if (k.get("id_kamar") or "").strip()
+                != (kamar.get("id_kamar") or "").strip()
             ]
 
             try:

@@ -29,7 +29,11 @@ def baca_csv(file_path):
         return []
 
     with open(file_path, "r", newline="", encoding="utf-8-sig") as file:
-        return list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        return [
+            {k: (v or "") for k, v in row.items() if k is not None}
+            for row in reader
+        ]
 
 
 def baca_properti():
@@ -44,13 +48,13 @@ def penghuni_aktif_di_kamar(id_properti, nomor_kamar):
     penghuni = baca_penghuni()
 
     for orang in penghuni:
-        properti_penghuni = orang.get("id_properti", "").strip().upper()
-        nomor_penghuni = orang.get("no_kamar", "").strip().lower()
-        status = orang.get("status", "Aktif").strip().lower()
+        properti_penghuni = (orang.get("id_properti") or "").strip().upper()
+        nomor_penghuni = (orang.get("no_kamar") or "").strip().lower()
+        status = (orang.get("status") or "Aktif").strip().lower()
 
         if (
-            properti_penghuni == id_properti.strip().upper()
-            and nomor_penghuni == nomor_kamar.strip().lower()
+            properti_penghuni == (id_properti or "").strip().upper()
+            and nomor_penghuni == (nomor_kamar or "").strip().lower()
             and status == "aktif"
         ):
             return True
@@ -69,8 +73,8 @@ def tampilkan_daftar_properti(data_properti):
 
     for properti in data_properti:
         print(
-            f"{properti.get('id_properti', ''):<15} | "
-            f"{properti.get('nama_kos', ''):<25}"
+            f"{(properti.get('id_properti') or ''):<15} | "
+            f"{(properti.get('nama_kos') or ''):<25}"
         )
 
 
@@ -94,7 +98,7 @@ def pilih_properti():
         properti = next(
             (
                 p for p in data_properti
-                if p.get("id_properti", "").strip().lower() == id_properti.lower()
+                if (p.get("id_properti") or "").strip().lower() == id_properti.lower()
             ),
             None
         )
@@ -107,8 +111,9 @@ def pilih_properti():
 
 def nomor_dipakai_kamar_lain(daftar_kamar, nomor, id_kamar):
     return any(
-        kamar.get("id_kamar") != id_kamar
-        and kamar.get("nomor_kamar", "").strip().lower() == nomor.strip().lower()
+        (kamar.get("id_kamar") or "").strip() != (id_kamar or "").strip()
+        and (kamar.get("nomor_kamar") or "").strip().lower()
+        == (nomor or "").strip().lower()
         for kamar in daftar_kamar
     )
 
@@ -121,8 +126,8 @@ def ubah_kamar_properti(properti):
 
         daftar_kamar = [
             kamar for kamar in semua_kamar
-            if kamar.get("id_properti", "").strip().lower()
-            == id_properti.strip().lower()
+            if (kamar.get("id_properti") or "").strip().lower()
+            == (id_properti or "").strip().lower()
         ]
 
         print("\n==================== UBAH KAMAR ====================")
@@ -145,7 +150,7 @@ def ubah_kamar_properti(properti):
         kamar = next(
             (
                 k for k in daftar_kamar
-                if k.get("nomor_kamar", "").strip().lower()
+                if (k.get("nomor_kamar") or "").strip().lower()
                 == nomor_dicari.lower()
             ),
             None

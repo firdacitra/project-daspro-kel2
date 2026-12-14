@@ -26,7 +26,11 @@ def baca_kamar():
     siapkan_file()
 
     with open(FILE_KAMAR, "r", newline="", encoding="utf-8-sig") as file:
-        return list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        return [
+            {kolom: (row.get(kolom) or "") for kolom in KOLOM}
+            for row in reader
+        ]
 
 
 def simpan_kamar(daftar_kamar):
@@ -36,7 +40,7 @@ def simpan_kamar(daftar_kamar):
 
         for kamar in daftar_kamar:
             data = {
-                kolom: kamar.get(kolom, "")
+                kolom: (kamar.get(kolom) or "")
                 for kolom in KOLOM
             }
             writer.writerow(data)

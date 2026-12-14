@@ -22,7 +22,7 @@ FILE_PROPERTI = FOLDER.parent / "DataProperti" / "properti.csv"
 
 
 def format_rupiah(angka):
-    return f"Rp {int(angka):,}".replace(",", ".")
+    return f"Rp {int(angka or 0):,}".replace(",", ".")
 
 
 def baca_properti():
@@ -30,7 +30,11 @@ def baca_properti():
         return []
 
     with open(FILE_PROPERTI, "r", newline="", encoding="utf-8-sig") as file:
-        return list(csv.DictReader(file))
+        reader = csv.DictReader(file)
+        return [
+            {k: (v or "") for k, v in row.items() if k is not None}
+            for row in reader
+        ]
 
 
 def tampilkan_daftar_properti(data_properti):
@@ -44,8 +48,8 @@ def tampilkan_daftar_properti(data_properti):
 
     for properti in data_properti:
         print(
-            f"{properti.get('id_properti', ''):<15} | "
-            f"{properti.get('nama_kos', ''):<25}"
+            f"{(properti.get('id_properti') or ''):<15} | "
+            f"{(properti.get('nama_kos') or ''):<25}"
         )
 
 
@@ -69,7 +73,7 @@ def pilih_properti():
         properti = next(
             (
                 p for p in data_properti
-                if p.get("id_properti", "").strip().lower() == id_properti.lower()
+                if (p.get("id_properti") or "").strip().lower() == id_properti.lower()
             ),
             None
         )
@@ -94,12 +98,12 @@ def tampilkan_tabel(daftar_kamar):
 
     for kamar in daftar_kamar:
         baris.append([
-            kamar.get("id_kamar", ""),
-            kamar.get("id_properti", "-"),
-            kamar.get("nomor_kamar", ""),
-            kamar.get("tipe_kamar", ""),
-            format_rupiah(kamar.get("harga_sewa", 0)),
-            kamar.get("status_ketersediaan", "")
+            (kamar.get("id_kamar") or ""),
+            (kamar.get("id_properti") or "-"),
+            (kamar.get("nomor_kamar") or ""),
+            (kamar.get("tipe_kamar") or ""),
+            format_rupiah(kamar.get("harga_sewa") or 0),
+            (kamar.get("status_ketersediaan") or "")
         ])
 
     lebar = [len(teks) for teks in judul]
@@ -126,12 +130,12 @@ def tampilkan_ringkasan(daftar_kamar):
 
     tersedia = sum(
         1 for kamar in daftar_kamar
-        if kamar.get("status_ketersediaan", "").strip().lower() == "tersedia"
+        if (kamar.get("status_ketersediaan") or "").strip().lower() == "tersedia"
     )
 
     terisi = sum(
         1 for kamar in daftar_kamar
-        if kamar.get("status_ketersediaan", "").strip().lower() == "terisi"
+        if (kamar.get("status_ketersediaan") or "").strip().lower() == "terisi"
     )
 
     print(
@@ -153,7 +157,7 @@ def cari_kamar(daftar_kamar):
 
         hasil = [
             kamar for kamar in daftar_kamar
-            if kata in kamar.get("nomor_kamar", "").strip().lower()
+            if kata in (kamar.get("nomor_kamar") or "").strip().lower()
         ]
 
         if hasil:
@@ -168,8 +172,8 @@ def menu_kamar_properti(properti):
     while True:
         daftar_kamar = [
             kamar for kamar in baca_kamar()
-            if kamar.get("id_properti", "").strip().lower()
-            == id_properti.strip().lower()
+            if (kamar.get("id_properti") or "").strip().lower()
+            == (id_properti or "").strip().lower()
         ]
 
         print("\n==================== DAFTAR KAMAR ====================")
@@ -192,7 +196,7 @@ def menu_kamar_properti(properti):
         elif pilihan == "2":
             hasil = [
                 kamar for kamar in daftar_kamar
-                if kamar.get("status_ketersediaan", "").strip().lower()
+                if (kamar.get("status_ketersediaan") or "").strip().lower()
                 == "tersedia"
             ]
             tampilkan_tabel(hasil)
@@ -201,7 +205,7 @@ def menu_kamar_properti(properti):
         elif pilihan == "3":
             hasil = [
                 kamar for kamar in daftar_kamar
-                if kamar.get("status_ketersediaan", "").strip().lower()
+                if (kamar.get("status_ketersediaan") or "").strip().lower()
                 == "terisi"
             ]
             tampilkan_tabel(hasil)
