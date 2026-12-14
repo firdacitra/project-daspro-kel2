@@ -67,7 +67,7 @@ def baca_penghuni():
         print("File data penghuni tidak ditemukan.")
         return []
 
-    with open(FILE_PENGHUNI, "r", newline="", encoding="utf-8") as file:
+    with open(FILE_PENGHUNI, "r", newline="", encoding="utf-8-sig") as file:
         reader = csv.DictReader(file)
         return list(reader)
 
@@ -78,7 +78,7 @@ def cari_penghuni(id_penghuni):
     data = baca_penghuni()
 
     for penghuni in data:
-        if penghuni["id_penghuni"].strip().lower() == id_penghuni.strip().lower():
+        if (penghuni.get("id_penghuni") or "").strip().lower() == id_penghuni.strip().lower():
             return penghuni
 
     return None

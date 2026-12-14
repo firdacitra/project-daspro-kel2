@@ -36,7 +36,7 @@ def registrasi_penghuni():
             continue
 
         # Memeriksa status penghuni
-        if penghuni["status"].strip().lower() != "aktif":
+        if (penghuni.get("status") or "").strip().lower() != "aktif":
             print("Registrasi hanya dapat dilakukan oleh penghuni aktif.")
             return
 
@@ -51,7 +51,7 @@ def registrasi_penghuni():
         if no_hp == "0":
             return
 
-        if no_hp != penghuni["no_hp"].strip():
+        if no_hp != (penghuni.get("no_hp") or "").strip():
             print("Nomor HP tidak sesuai dengan data penghuni.")
 
             ulang = input("Coba lagi? (y/n): ").lower().strip()
@@ -104,7 +104,7 @@ def registrasi_penghuni():
             "username": username,
             "password": hash_password(password),
             "role": "penghuni",
-            "id_penghuni": penghuni["id_penghuni"]
+            "id_penghuni": (penghuni.get("id_penghuni") or "").strip()
         }
 
         data_users.append(akun_baru)
