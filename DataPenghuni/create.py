@@ -1,5 +1,5 @@
 import csv
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from helper import (
     baca_penghuni,
@@ -14,6 +14,16 @@ from helper import (
 )
 
 
+def hitung_kamar_tersedia(id_properti):
+    return len([
+        kamar for kamar in baca_kamar()
+        if kamar.get("id_properti", "").strip().lower()
+        == id_properti.strip().lower()
+        and kamar.get("status_ketersediaan", "").strip().lower()
+        == "tersedia"
+    ])
+
+
 def pilih_properti():
     data_properti = baca_properti()
 
@@ -23,9 +33,16 @@ def pilih_properti():
 
     print("\n========== DAFTAR PROPERTI ==========")
     for properti in data_properti:
+        jumlah = hitung_kamar_tersedia(properti.get("id_properti", ""))
+
+        if jumlah == 0:
+            info = "(Penuh)"
+        else:
+            info = f"(Tersedia: {jumlah} kamar)"
+
         print(
             f"{properti.get('id_properti', '')} - "
-            f"{properti.get('nama_kos', '')}"
+            f"{properti.get('nama_kos', '')} {info}"
         )
 
     while True:
@@ -45,10 +62,15 @@ def pilih_properti():
             None
         )
 
-        if properti:
-            return properti
+        if not properti:
+            print("[GAGAL] ID properti tidak ditemukan. Silakan coba lagi.")
+            continue
 
-        print("[GAGAL] ID properti tidak ditemukan. Silakan coba lagi.")
+        if hitung_kamar_tersedia(properti["id_properti"]) == 0:
+            print("[GAGAL] Tidak ada kamar tersedia di properti ini.")
+            continue
+
+        return properti
 
 
 def tampilkan_kamar(id_properti):
@@ -87,10 +109,15 @@ def input_nama():
     while True:
         nama = input("\nNama lengkap: ").strip()
 
-        if nama:
-            return nama
+        if not nama:
+            print("[GAGAL] Nama wajib diisi.")
+            continue
 
-        print("[GAGAL] Nama wajib diisi.")
+        if not nama.replace(" ", "").isalpha():
+            print("[GAGAL] Nama tidak boleh mengandung angka atau simbol.")
+            continue
+
+        return nama.strip().title()
 
 
 def input_no_hp():
@@ -109,6 +136,8 @@ def input_no_hp():
 
 
 def input_ktp(data_penghuni):
+    # Mengembalikan (ktp, penghuni_nonaktif). penghuni_nonaktif berisi
+    # baris lama jika KTP milik penghuni nonaktif yang diaktifkan kembali.
     while True:
         ktp = input("Nomor KTP: ").strip()
 
@@ -116,16 +145,34 @@ def input_ktp(data_penghuni):
             print("[GAGAL] Nomor KTP harus terdiri dari tepat 16 digit.")
             continue
 
-        duplikat = any(
-            p.get("ktp", "").strip() == ktp
-            for p in data_penghuni
+        ditemukan = next(
+            (
+                p for p in data_penghuni
+                if p.get("ktp", "").strip() == ktp
+            ),
+            None
         )
 
-        if duplikat:
-            print("[GAGAL] Nomor KTP sudah terdaftar.")
+        if ditemukan is None:
+            return ktp, None
+
+        if ditemukan.get("status", "").strip().lower() == "aktif":
+            print("[GAGAL] Nomor KTP sudah terdaftar sebagai penghuni aktif.")
             continue
 
-        return ktp
+        while True:
+            jawab = input(
+                f"Data KTP ditemukan atas nama {ditemukan.get('nama', '')} "
+                "(Status: Nonaktif). Aktifkan kembali penghuni ini? (y/n): "
+            ).strip().lower()
+
+            if jawab in ["y", "n"]:
+                break
+
+            print("[GAGAL] Masukkan y atau n.")
+
+        if jawab == "y":
+            return ktp, ditemukan
 
 
 def input_jenis_kelamin():
@@ -214,6 +261,12 @@ def input_tanggal_masuk():
             print("[GAGAL] Tanggal masuk tidak boleh sebelum hari ini.")
             continue
 
+        batas_maksimal = (datetime.now() + timedelta(days=60)).date()
+
+        if tanggal_date > batas_maksimal:
+            print("[GAGAL] Tanggal masuk maksimal 2 bulan dari hari ini.")
+            continue
+
         return tanggal
 
 
@@ -229,6 +282,41 @@ def konfirmasi_tambah_lagi():
         print("[GAGAL] Masukkan y atau n.")
 
 
+def tampilkan_hasil_simpan(data):
+    print("\n" + "=" * 145)
+    print("                         DATA PENGHUNI BERHASIL DISIMPAN")
+    print("=" * 145)
+    print(
+        f"{'ID':<9}"
+        f"{'NAMA':<20}"
+        f"{'NO HP':<16}"
+        f"{'NO KTP':<20}"
+        f"{'JK':<12}"
+        f"{'PROPERTI':<13}"
+        f"{'KAMAR':<10}"
+        f"{'TGL MASUK':<13}"
+        f"{'TGL KELUAR':<13}"
+        f"{'STATUS':<12}"
+    )
+    print("-" * 145)
+
+    for penghuni in data:
+        print(
+            f"{penghuni.get('id_penghuni', ''):<9}"
+            f"{penghuni.get('nama', '')[:18]:<20}"
+            f"{penghuni.get('no_hp', ''):<16}"
+            f"{penghuni.get('ktp', ''):<20}"
+            f"{penghuni.get('jenis_kelamin', '')[:10]:<12}"
+            f"{penghuni.get('id_properti', ''):<13}"
+            f"{penghuni.get('no_kamar', ''):<10}"
+            f"{penghuni.get('tanggal_masuk', ''):<13}"
+            f"{penghuni.get('tanggal_keluar') or '-':<13}"
+            f"{penghuni.get('status', ''):<12}"
+        )
+
+    print("=" * 145)
+
+
 def tambah_penghuni():
     while True:
         print("\n========== TAMBAH DATA PENGHUNI ==========")
@@ -240,52 +328,26 @@ def tambah_penghuni():
 
         id_properti = properti["id_properti"]
 
-        if not tampilkan_kamar(id_properti):
-            input("\nTekan Enter untuk kembali...")
-            return
-
-        if not any(
-            kamar.get("status_ketersediaan", "").strip().lower()
-            == "tersedia"
-            for kamar in baca_kamar()
-            if kamar.get("id_properti", "").strip().lower()
-            == id_properti.strip().lower()
-        ):
-            print("\n[GAGAL] Tidak ada kamar tersedia di properti ini.")
-            input("\nTekan Enter untuk kembali...")
-            return
-
-        data_penghuni = baca_penghuni()
-
-        # Input data penghuni
-        nama = input_nama()
-        no_hp = input_no_hp()
-        ktp = input_ktp(data_penghuni)
-        jenis_kelamin = input_jenis_kelamin()
-        alamat_asal = input_alamat()
-
+        # Tabel kamar tersedia (satu kali) + pilih kamar di awal
         no_kamar = pilih_kamar(id_properti)
 
         if no_kamar is None:
             print("\nProses penambahan penghuni dibatalkan.")
             return
 
-        tanggal_masuk = input_tanggal_masuk()
+        data_penghuni = baca_penghuni()
 
-        # Siapkan data penghuni baru
-        penghuni_baru = {
-            "id_penghuni": generate_id(),
-            "nama": nama,
-            "no_hp": no_hp,
-            "ktp": ktp,
-            "jenis_kelamin": jenis_kelamin,
-            "alamat_asal": alamat_asal,
-            "id_properti": id_properti,
-            "no_kamar": no_kamar,
-            "tanggal_masuk": tanggal_masuk,
-            "tanggal_keluar": "",
-            "status": "Aktif"
-        }
+        # Cek KTP dulu (untuk kemungkinan aktivasi ulang penghuni nonaktif)
+        print("\n--- Data Penghuni ---")
+        ktp, penghuni_lama = input_ktp(data_penghuni)
+
+        if penghuni_lama is None:
+            nama = input_nama()
+            no_hp = input_no_hp()
+            jenis_kelamin = input_jenis_kelamin()
+            alamat_asal = input_alamat()
+
+        tanggal_masuk = input_tanggal_masuk()
 
         # Periksa ulang ketersediaan kamar sebelum menyimpan
         if not kamar_tersedia(no_kamar, id_properti):
@@ -295,16 +357,44 @@ def tambah_penghuni():
             )
             continue
 
-        # Simpan data penghuni dan ubah status kamar
-        data_penghuni.append(penghuni_baru)
+        if penghuni_lama is None:
+            penghuni_simpan = {
+                "id_penghuni": generate_id(),
+                "nama": nama,
+                "no_hp": no_hp,
+                "ktp": ktp,
+                "jenis_kelamin": jenis_kelamin,
+                "alamat_asal": alamat_asal,
+                "id_properti": id_properti,
+                "no_kamar": no_kamar,
+                "tanggal_masuk": tanggal_masuk,
+                "tanggal_keluar": "-",
+                "status": "Aktif"
+            }
+            data_penghuni.append(penghuni_simpan)
+            data_lama = None
+        else:
+            # Update baris lama (tanpa membuat ID/baris baru)
+            penghuni_simpan = penghuni_lama
+            data_lama = dict(penghuni_lama)
+            penghuni_simpan["id_properti"] = id_properti
+            penghuni_simpan["no_kamar"] = no_kamar
+            penghuni_simpan["status"] = "Aktif"
+            penghuni_simpan["tanggal_masuk"] = tanggal_masuk
+            penghuni_simpan["tanggal_keluar"] = "-"
 
+        # Simpan data penghuni dan ubah status kamar
         try:
             simpan_penghuni(data_penghuni)
 
             if not ubah_status_kamar(
                 no_kamar, id_properti, "Terisi"
             ):
-                data_penghuni.pop()
+                if data_lama is None:
+                    data_penghuni.pop()
+                else:
+                    penghuni_simpan.update(data_lama)
+
                 simpan_penghuni(data_penghuni)
 
                 print(
@@ -318,7 +408,7 @@ def tambah_penghuni():
             return
 
         print("\n[SUKSES] Data penghuni berhasil ditambahkan.")
-        tampilkan_tabel_penghuni([penghuni_baru])
+        tampilkan_hasil_simpan([penghuni_simpan])
 
         if konfirmasi_tambah_lagi() == "n":
             return
