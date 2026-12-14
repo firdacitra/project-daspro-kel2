@@ -1,3 +1,16 @@
+# ===== PEMBATASAN AKSES (SESSION) =====
+import sys
+from pathlib import Path
+
+if str(Path(__file__).resolve().parent.parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from session import cek_akses
+
+if __name__ == "__main__":
+    cek_akses("admin")
+# ======================================
+
 from Pengumuman.create import tambah_pengumuman
 from Pengumuman.read import tampilkan_pengumuman, detail_pengumuman
 from Pengumuman.update import ubah_pengumuman
@@ -5,6 +18,7 @@ from Pengumuman.delete import hapus_pengumuman
 
 
 def menu_pengumuman():
+    cek_akses("admin")
     while True:
         print("\n========================================")
         print("           MENU PENGUMUMAN")
