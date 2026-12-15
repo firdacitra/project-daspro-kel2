@@ -1,3 +1,4 @@
 id_properti,nama_kos,alamat,telepon_pemilik,jumlah_lantai,deskripsi
-P001,Kos Citra,Cibiry,081226008441,2,ABC
-P002,Kos Hebat,Jl. Hebat,09876543211,2,Hebat
+P001,Kos Anggrek Cibiru,"Jl. Raya Cibiru No. 45, Bandung",081223456789,2,Kos putri dekat kampus UPI Cibiru
+P002,Kos Cendana Putra,"Jl. Pendidikan No. 18, Cibiru",081324567890,3,Kos putra nyaman dan strategis
+P003,Kos Melati Asri,"Jl. Manisi No. 27, Cibiru",081525678901,2,Bangunan baru belum memiliki kamar

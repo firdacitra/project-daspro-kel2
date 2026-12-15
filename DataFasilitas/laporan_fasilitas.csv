@@ -1,3 +1,6 @@
 id_laporan,id_fasilitas,id_penghuni,tanggal_laporan,deskripsi,status,catatan_admin
-LF001,F006,PG001,2026-12-11,TV Mati,Disetujui,Segera Dibenerin
-LF002,F005,PG001,2026-12-11,kursi dipatahin sm eja,Disetujui,"besok sy ganti, sudah sy pesan di shopee"
+LF001,F011,PG003,2026-12-14,AC kurang dingin dan mengeluarkan suara berisik,Menunggu Konfirmasi,
+LF002,F002,PG001,2026-12-12,Engsel pintu lemari sebelah kanan longgar dan sulit ditutup,Disetujui,"Laporan disetujui, teknisi dijadwalkan datang minggu ini"
+LF003,F005,PG002,2026-12-10,Air menetes dari unit indoor AC saat dinyalakan,Sedang Diperbaiki,Teknisi sedang membersihkan saluran pembuangan AC
+LF004,F003,PG001,2026-11-20,Laci meja belajar macet saat ditarik,Selesai,Rel laci sudah diganti baru dan berfungsi normal
+LF005,F007,PG002,2026-11-28,Ingin mengganti kursi dengan model warna putih,Ditolak,Kondisi kursi masih layak pakai dan tidak mengalami kerusakan

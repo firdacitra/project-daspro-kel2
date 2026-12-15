@@ -1,6 +1,9 @@
 id_pembayaran,id_penghuni,nama_penghuni,no_kamar,jumlah_bayar,bulan,tanggal_bayar,metode_pembayaran,status
-PB001,PG001,Firda Citra A,1,700000,Desember 2026,2026-10-10,Transfer,Lunas
-PB002,PG001,Firda Citra A,1,700000,Februari 2026,2026-12-11,Tunai,Lunas
-PB003,PG002,Ejaja,1,700000,Desember 2026,,,Belum Lunas
-PB004,PG001,Firda Citra A,1,2000000,Agustus 2026,2026-12-11,Tunai,Lunas
-PB005,PG001,Firda Citra A,1,2000000,September 2026,,,Belum Lunas
+PB001,PG001,Nadia Putri Rahma,A101,700000,November 2026,2026-11-03,Transfer,Lunas
+PB002,PG002,Siti Aulia Zahra,A102,850000,November 2026,2026-11-04,Transfer,Lunas
+PB003,PG003,Rizky Pratama,C101,850000,November 2026,2026-11-05,Tunai,Lunas
+PB004,PG004,Bagas Saputra,C102,2000000,November 2026,2026-11-02,Transfer,Lunas
+PB005,PG001,Nadia Putri Rahma,A101,700000,Desember 2026,2026-12-05,Transfer,Lunas
+PB006,PG002,Siti Aulia Zahra,A102,850000,Desember 2026,2026-12-14,Transfer,Menunggu Verifikasi
+PB007,PG003,Rizky Pratama,C101,850000,Desember 2026,,,Belum Lunas
+PB008,PG004,Bagas Saputra,C102,2000000,Desember 2026,,,Belum Lunas

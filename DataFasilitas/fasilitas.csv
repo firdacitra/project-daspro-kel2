@@ -1,11 +1,16 @@
 id_fasilitas,id_properti,id_kamar,nama_fasilitas,lokasi,jumlah_unit,kondisi,status
-F001,P001,2,Kasur,Kamar,1,Baik,Aktif
-F002,P001,2,Meja,Kamar,1,Baik,Aktif
-F003,P001,2,Kursi,Kamar,1,Baik,Aktif
-F004,P002,1,Meja,Kamar,1,Baik,Aktif
-F005,P002,1,Kursi,Kamar,1,Perlu Diganti,Aktif
-F006,P002,1,TV,Kamar,1,Rusak Ringan,Aktif
-F007,P002,3,Kasur,Kamar,1,Baik,Aktif
-F008,P002,3,Meja,Kamar,1,Baik,Aktif
-F009,P002,3,Kursi,Kamar,1,Baik,Aktif
-F010,P001,2,Lemari,Kamar 1,1,Baik,Aktif
+F001,P001,1,Kasur Single,Kamar A101,1,Baik,Aktif
+F002,P001,1,Lemari Pakaian,Kamar A101,1,Rusak Ringan,Aktif
+F003,P001,1,Meja Belajar,Kamar A101,1,Baik,Aktif
+F004,P001,2,Kasur Queen,Kamar A102,1,Baik,Aktif
+F005,P001,2,AC Split 1/2 PK,Kamar A102,1,Rusak Ringan,Aktif
+F006,P001,2,Router WiFi,Kamar A102,1,Baik,Aktif
+F007,P001,2,Kursi Belajar,Kamar A102,1,Baik,Aktif
+F008,P001,3,AC Split 1 PK,Kamar A201,1,Baik,Aktif
+F009,P001,3,Kasur Queen,Kamar A201,1,Baik,Aktif
+F010,P002,5,Kasur Single,Kamar C101,1,Baik,Aktif
+F011,P002,5,AC Split 1/2 PK,Kamar C101,1,Baik,Aktif
+F012,P002,5,Router WiFi,Kamar C101,1,Baik,Aktif
+F013,P002,6,TV LED 32 Inch,Kamar C102,1,Baik,Aktif
+F014,P002,6,Water Heater,Kamar C102,1,Baik,Aktif
+F015,P002,7,Lemari Pakaian,Kamar C201,1,Perlu Diganti,Tidak Aktif
