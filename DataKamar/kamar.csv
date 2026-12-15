@@ -1,9 +1,4 @@
 id_kamar,id_properti,nomor_kamar,tipe_kamar,harga_sewa,status_ketersediaan
-1,P001,A101,Standar,700000,Terisi
-2,P001,A102,Premium,850000,Terisi
-3,P001,A201,VIP,1000000,Tersedia
-4,P001,A202,Standar,700000,Tersedia
-5,P002,C101,Premium,850000,Terisi
-6,P002,C102,VVIP,2000000,Terisi
-7,P002,C201,VIP,1000000,Tersedia
-8,P002,C202,Standar,700000,Tersedia
+1,P002,1,VVIP,2000000,Terisi
+2,P001,1,Standar,700000,Terisi
+3,P002,2,Premium,850000,Tersedia
